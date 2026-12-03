@@ -56,3 +56,45 @@ export async function ensureConsent(
 export function withConsent(metadata: Record<string, unknown>, consent: StoredConsent): Record<string, unknown> {
   return { ...metadata, consent: { version: consent.version, agreedAt: consent.agreedAt } };
 }
+
+/** The account that signed in mid-command did not tick: nothing more is written (contract C4). */
+export class ConsentDeclinedError extends Error {
+  constructor() {
+    super("not sent: the account that just connected has not agreed to \"your music stays yours\".");
+    this.name = "ConsentDeclinedError";
+  }
+}
+
+/**
+ * The tick for whichever key a command is using right now (contract C4). A reconnect mid-command
+ * can link another account's key, and linking drops the tick, so a write with a key other than
+ * the one already ticked first asks again (`gate`). If that account does not tick, the write
+ * throws ConsentDeclinedError and nothing more is written.
+ */
+export function consentForKey(
+  key: string,
+  consent: StoredConsent,
+  gate: (key: string) => Promise<StoredConsent | null>,
+): { forKey(key: string): Promise<StoredConsent>; current(): StoredConsent } {
+  let tickedKey = key;
+  let ticked = consent;
+  // A "not now" holds for the rest of the command, so best-effort steps that swallow the error
+  // (Splice samples, credits) do not ask again one after another.
+  const declined = new Set<string>();
+  return {
+    async forKey(k) {
+      if (declined.has(k)) throw new ConsentDeclinedError();
+      if (k !== tickedKey) {
+        const again = await gate(k);
+        if (!again) {
+          declined.add(k);
+          throw new ConsentDeclinedError();
+        }
+        tickedKey = k;
+        ticked = again;
+      }
+      return ticked;
+    },
+    current: () => ticked,
+  };
+}

@@ -5,7 +5,16 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { promises as fs } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CONSENT_COPY, CONSENT_VERSION, ensureConsent, readConsent, saveConsent, withConsent } from "../src/pica/consent";
+import {
+  CONSENT_COPY,
+  CONSENT_VERSION,
+  ConsentDeclinedError,
+  consentForKey,
+  ensureConsent,
+  readConsent,
+  saveConsent,
+  withConsent,
+} from "../src/pica/consent";
 import { clearCredentials, readCredentials, writeApiKey, writeIdentity } from "../src/pica/keyStore";
 import { consentHtml } from "../src/dialogHtml";
 
@@ -96,5 +105,32 @@ describe("C3: the register snapshot carries the tick", () => {
       tempo: 120,
       consent: { version: CONSENT_VERSION, agreedAt: "t" },
     });
+  });
+});
+
+describe("C4: an account that connects mid-command ticks before its first write", () => {
+  const first = { version: CONSENT_VERSION, agreedAt: "2026-12-03T10:00:00Z" };
+  const second = { version: CONSENT_VERSION, agreedAt: "2026-12-03T11:00:00Z" };
+
+  it("the same key is never asked again", async () => {
+    let asked = 0;
+    const ticks = consentForKey(KEY, first, async () => (asked++, second));
+    expect(await ticks.forKey(KEY)).toEqual(first);
+    expect(asked).toBe(0);
+  });
+
+  it("a new key whose account says 'not now' gets nothing written, and is not asked again in the command", async () => {
+    let asked = 0;
+    const ticks = consentForKey(KEY, first, async () => (asked++, null));
+    await expect(ticks.forKey(OTHER)).rejects.toBeInstanceOf(ConsentDeclinedError);
+    await expect(ticks.forKey(OTHER)).rejects.toBeInstanceOf(ConsentDeclinedError);
+    expect(asked).toBe(1);
+  });
+
+  it("a new key whose account ticks writes with the new account's tick", async () => {
+    const ticks = consentForKey(KEY, first, async () => second);
+    expect(await ticks.forKey(OTHER)).toEqual(second);
+    expect(ticks.current()).toEqual(second);
+    expect(withConsent({}, ticks.current())).toEqual({ consent: second });
   });
 });
