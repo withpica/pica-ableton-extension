@@ -240,6 +240,22 @@ export function disconnectConfirmHtml(
   );
 }
 
+/**
+ * "Your music stays yours" (src/pica/consent.ts): asked once per person and account, before the
+ * first write to PICA. Bridges {agreed:true} or {cancelled:true}; nothing is written on cancel.
+ */
+export function consentHtml(copy: string): string {
+  const yesJs = bridgeSend("JSON.stringify({agreed:true})");
+  const noJs = bridgeSend("JSON.stringify({cancelled:true})");
+  return withFlatStyle(
+    `<div class="h">pica / your music stays yours</div>` +
+    `<div class="hint" data-testid="consent-copy">${escapeHtml(copy)}</div>` +
+    `<div class="divider"></div>` +
+    `<div class="actions"><button onclick="${escapeHtml(noJs)}">not now</button> ` +
+    `<button class="btn-primary" onclick="${escapeHtml(yesJs)}">i agree</button></div>`,
+  );
+}
+
 /** One-input prompt: ask for a work title; bridges {title} or {cancelled:true}. */
 export function titlePromptHtml(
   subtitle = "type the title of the registered work these stems belong to:",

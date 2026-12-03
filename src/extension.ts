@@ -1,5 +1,6 @@
 // Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.
 
+import { ensureConsent, withConsent } from "./pica/consent";
 import { initialize, WarpMode, type ActivationContext, type ExtensionContext } from "@ableton-extensions/sdk";
 import interfaceHtml from "../ui/interface.html";
 import creditsHtml from "../ui/credits.html";
@@ -96,6 +97,7 @@ import {
   stemsReportHtml,
   shareStemsHtml,
   accountHtml,
+  consentHtml,
   disconnectConfirmHtml,
   type RegisterReport,
   type StepResult,
@@ -313,6 +315,21 @@ async function runAccount(context: ExtensionContext<"1.0.0">): Promise<void> {
   }
 }
 
+/**
+ * The "your music stays yours" gate (src/pica/consent.ts): the person's stored tick, or their
+ * answer now. Null = nothing may be written to PICA; the caller stops without an error dialog.
+ */
+async function gateWrites(context: ExtensionContext<"1.0.0">, storageDir: string, apiKey: string) {
+  return ensureConsent(storageDir, apiKey, async (copy) => {
+    const raw = await context.ui.showModalDialog(`data:text/html,${encodeURIComponent(consentHtml(copy))}`, PANEL_W, 260);
+    try {
+      return (JSON.parse(raw) as { agreed?: boolean }).agreed === true;
+    } catch {
+      return false;
+    }
+  });
+}
+
 async function runRegister(context: ExtensionContext<"1.0.0">, hostApiVersion: string): Promise<void> {
   const storageDir = context.environment.storageDirectory;
   if (!storageDir) {
@@ -324,11 +341,14 @@ async function runRegister(context: ExtensionContext<"1.0.0">, hostApiVersion: s
     apiKey = await connectAndStoreKey(context, storageDir);
     if (!apiKey) return; // user backed out — no error dialog
   }
+  // Nothing is written to PICA without the person's tick (contract C1–C3).
+  const consent = await gateWrites(context, storageDir, apiKey);
+  if (!consent) return;
 
   // 1. Read the whole Set (independent of the right-clicked track).
   const snapshot = readSong(context.application.song as unknown as SongLike);
   const summary = buildSummary(snapshot);
-  const metadata = buildMetadata(snapshot);
+  const metadata = withConsent(buildMetadata(snapshot), consent);
   const derivedKey = String(metadata["key"] ?? "");
 
   // Fetch the org's people once, up front — powers the artist typeahead here and
@@ -795,6 +815,7 @@ async function runSendStemsStandalone(context: ExtensionContext<"1.0.0">, hostAp
     apiKey = await connectAndStoreKey(context, storageDir);
     if (!apiKey) return;
   }
+  if (!(await gateWrites(context, storageDir, apiKey))) return;
   let currentKey = apiKey!;
   const runWithClient = <T>(fn: (c: PicaMcpClient) => Promise<T>) =>
     withReconnect(
@@ -989,6 +1010,7 @@ async function runDeliverStandalone(context: ExtensionContext<"1.0.0">, hostApiV
     apiKey = await connectAndStoreKey(context, storageDir);
     if (!apiKey) return;
   }
+  if (!(await gateWrites(context, storageDir, apiKey))) return;
   let currentKey = apiKey!;
   const runWithClient = <T>(fn: (c: PicaMcpClient) => Promise<T>) =>
     withReconnect(

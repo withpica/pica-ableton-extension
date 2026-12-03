@@ -196,6 +196,18 @@ a manual **File → Export Audio/Video** in Live, then an upload from the song's
 audio step in PICA (the "upload your master" link). A share includes
 whatever audio is on the work at the time.
 
+## Your music stays yours
+
+Before the extension first writes anything to PICA, it shows this line once. Writing means registering a Set, logging stems or sharing. The line reads:
+
+> your music stays yours. pica keeps your audio only so you can register, share and deliver it. to identify a recording or write out lyrics, pica may send it to a recognition or speech-to-text service, which doesn't keep your audio or train on it. pica never uses your audio to train ai and never sells it or puts it in a dataset.
+
+- Nothing is sent until the person chooses **i agree**.
+- The answer is kept beside the key in `pica-credentials.json`, never in the Set. That way a collaborator who opens a shared Set ticks for themselves.
+- Linking another account, or disconnecting, clears it.
+- The register snapshot carries it as `{version, agreedAt}`.
+- The LUNA and REAPER add-ons ask the same thing, in the same way (`withpica/pica-daw-contract`, scenarios C1–C3).
+
 ## How it works
 
 - Reads the **whole Set** via `context.application.song` — independent of which track you right-clicked (the SDK has no global/Set menu scope, so the action is offered on tracks).
