@@ -26,10 +26,22 @@ export interface ConnectedIdentity {
   resolvedAt: string;
 }
 
+/**
+ * The person's "your music stays yours" tick (src/pica/consent.ts). Kept beside the key, never in
+ * the .als Set, so it belongs to the person and the account, not the project. A new key drops it,
+ * like the identity: a newly linked account ticks for itself.
+ */
+export interface StoredConsent {
+  version: string;
+  agreedAt: string;
+}
+
 export interface StoredCredentials {
   apiKey: string;
   /** Absent on files written before identity caching, and after a re-key. */
   identity?: ConnectedIdentity;
+  /** Absent until the person ticks, and after a re-key. */
+  consent?: StoredConsent;
 }
 
 function coerceString(v: unknown): string | null {
@@ -53,16 +65,24 @@ function parseIdentity(v: unknown): ConnectedIdentity | undefined {
   };
 }
 
+function parseConsent(v: unknown): StoredConsent | undefined {
+  if (!v || typeof v !== "object") return undefined;
+  const o = v as Record<string, unknown>;
+  const version = coerceString(o.version);
+  const agreedAt = coerceString(o.agreedAt);
+  return version && agreedAt ? { version, agreedAt } : undefined;
+}
+
 /** Read the stored credentials, or null if absent/unreadable/keyless. */
 export async function readCredentials(
   storageDir: string,
 ): Promise<StoredCredentials | null> {
   try {
     const raw = await fs.readFile(join(storageDir, FILE), "utf8");
-    const parsed = JSON.parse(raw) as { apiKey?: unknown; identity?: unknown };
+    const parsed = JSON.parse(raw) as { apiKey?: unknown; identity?: unknown; consent?: unknown };
     const apiKey = coerceString(parsed.apiKey);
     if (!apiKey) return null;
-    return { apiKey, identity: parseIdentity(parsed.identity) };
+    return { apiKey, identity: parseIdentity(parsed.identity), consent: parseConsent(parsed.consent) };
   } catch {
     return null;
   }
@@ -97,9 +117,9 @@ export async function writeCredentials(
   creds: StoredCredentials,
 ): Promise<void> {
   await fs.mkdir(storageDir, { recursive: true });
-  const body: StoredCredentials = creds.identity
-    ? { apiKey: creds.apiKey, identity: creds.identity }
-    : { apiKey: creds.apiKey };
+  const body: StoredCredentials = { apiKey: creds.apiKey };
+  if (creds.identity) body.identity = creds.identity;
+  if (creds.consent) body.consent = creds.consent;
   const path = join(storageDir, FILE);
   await fs.writeFile(path, JSON.stringify(body, null, 2), { mode: 0o600 });
   // `mode` on writeFile applies only when the file is CREATED, so a file that
@@ -125,7 +145,8 @@ export async function writeIdentity(
 ): Promise<boolean> {
   const existing = await readCredentials(storageDir);
   if (!existing || existing.apiKey !== apiKey) return false;
-  await writeCredentials(storageDir, { apiKey, identity });
+  // Keep the person's tick: caching who the key writes as does not change who ticked.
+  await writeCredentials(storageDir, { ...existing, apiKey, identity });
   return true;
 }
 

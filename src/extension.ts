@@ -1,5 +1,6 @@
 // Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.
 
+import { ConsentDeclinedError, consentForKey, ensureConsent, withConsent } from "./pica/consent";
 import { initialize, WarpMode, type ActivationContext, type ExtensionContext } from "@ableton-extensions/sdk";
 import interfaceHtml from "../ui/interface.html";
 import creditsHtml from "../ui/credits.html";
@@ -96,6 +97,7 @@ import {
   stemsReportHtml,
   shareStemsHtml,
   accountHtml,
+  consentHtml,
   disconnectConfirmHtml,
   type RegisterReport,
   type StepResult,
@@ -150,6 +152,7 @@ export function activate(activation: ActivationContext): void {
   context.commands.registerCommand(COMMAND_ID, () => {
     // Fire and forget; all surfaced state goes through dialogs.
     void runRegister(context, hostApiVersion).catch((e) => {
+      if (e instanceof ConsentDeclinedError) return; // nothing sent, by the person's choice
       void showError(context, e instanceof Error ? e.message : String(e));
     });
   });
@@ -163,6 +166,7 @@ export function activate(activation: ActivationContext): void {
   const SEND_STEMS_ID = "pica.sendStems";
   context.commands.registerCommand(SEND_STEMS_ID, () => {
     void runSendStemsStandalone(context, hostApiVersion).catch((e) => {
+      if (e instanceof ConsentDeclinedError) return; // nothing sent, by the person's choice
       void showError(context, e instanceof Error ? e.message : String(e));
     });
   });
@@ -172,6 +176,7 @@ export function activate(activation: ActivationContext): void {
   const DELIVER_ID = "pica.deliver";
   context.commands.registerCommand(DELIVER_ID, () => {
     void runDeliverStandalone(context, hostApiVersion).catch((e) => {
+      if (e instanceof ConsentDeclinedError) return; // nothing sent, by the person's choice
       void showError(context, e instanceof Error ? e.message : String(e));
     });
   });
@@ -313,6 +318,21 @@ async function runAccount(context: ExtensionContext<"1.0.0">): Promise<void> {
   }
 }
 
+/**
+ * The "your music stays yours" gate (src/pica/consent.ts): the person's stored tick, or their
+ * answer now. Null = nothing may be written to PICA; the caller stops without an error dialog.
+ */
+async function gateWrites(context: ExtensionContext<"1.0.0">, storageDir: string, apiKey: string) {
+  return ensureConsent(storageDir, apiKey, async (copy) => {
+    const raw = await context.ui.showModalDialog(`data:text/html,${encodeURIComponent(consentHtml(copy))}`, PANEL_W, 260);
+    try {
+      return (JSON.parse(raw) as { agreed?: boolean }).agreed === true;
+    } catch {
+      return false;
+    }
+  });
+}
+
 async function runRegister(context: ExtensionContext<"1.0.0">, hostApiVersion: string): Promise<void> {
   const storageDir = context.environment.storageDirectory;
   if (!storageDir) {
@@ -324,11 +344,16 @@ async function runRegister(context: ExtensionContext<"1.0.0">, hostApiVersion: s
     apiKey = await connectAndStoreKey(context, storageDir);
     if (!apiKey) return; // user backed out — no error dialog
   }
+  // Nothing is written to PICA without the person's tick (contract C1–C3).
+  const consent = await gateWrites(context, storageDir, apiKey);
+  if (!consent) return;
+  // A reconnect mid-command may link another account: its writes wait for its own tick (C4).
+  const ticks = consentForKey(apiKey, consent, (k) => gateWrites(context, storageDir, k));
 
   // 1. Read the whole Set (independent of the right-clicked track).
   const snapshot = readSong(context.application.song as unknown as SongLike);
   const summary = buildSummary(snapshot);
-  const metadata = buildMetadata(snapshot);
+  const metadata = buildMetadata(snapshot); // the tick is added at the write, for the key in use
   const derivedKey = String(metadata["key"] ?? "");
 
   // Fetch the org's people once, up front — powers the artist typeahead here and
@@ -399,7 +424,10 @@ async function runRegister(context: ExtensionContext<"1.0.0">, hostApiVersion: s
     withReconnect(
       context,
       storageDir,
-      (key: string) => fn(picaClient(key)),
+      async (key: string) => {
+        await ticks.forKey(key); // contract C4: a new account ticks before its first write
+        return fn(picaClient(key));
+      },
       currentKey,
       (fresh) => {
         currentKey = fresh;
@@ -423,7 +451,7 @@ async function runRegister(context: ExtensionContext<"1.0.0">, hostApiVersion: s
           artistName: answer.artistName!,
           workType: answer.workType || "song",
           key: answer.key || derivedKey,
-          metadata,
+          metadata: withConsent(metadata, ticks.current()),
           summary,
           primaryArtistId,
         });
@@ -795,12 +823,18 @@ async function runSendStemsStandalone(context: ExtensionContext<"1.0.0">, hostAp
     apiKey = await connectAndStoreKey(context, storageDir);
     if (!apiKey) return;
   }
+  const consent = await gateWrites(context, storageDir, apiKey);
+  if (!consent) return;
+  const ticks = consentForKey(apiKey, consent, (k) => gateWrites(context, storageDir, k));
   let currentKey = apiKey!;
   const runWithClient = <T>(fn: (c: PicaMcpClient) => Promise<T>) =>
     withReconnect(
       context,
       storageDir,
-      (key: string) => fn(picaClient(key)),
+      async (key: string) => {
+        await ticks.forKey(key); // contract C4: a new account ticks before its first write
+        return fn(picaClient(key));
+      },
       currentKey,
       (fresh) => {
         currentKey = fresh;
@@ -989,12 +1023,18 @@ async function runDeliverStandalone(context: ExtensionContext<"1.0.0">, hostApiV
     apiKey = await connectAndStoreKey(context, storageDir);
     if (!apiKey) return;
   }
+  const consent = await gateWrites(context, storageDir, apiKey);
+  if (!consent) return;
+  const ticks = consentForKey(apiKey, consent, (k) => gateWrites(context, storageDir, k));
   let currentKey = apiKey!;
   const runWithClient = <T>(fn: (c: PicaMcpClient) => Promise<T>) =>
     withReconnect(
       context,
       storageDir,
-      (key: string) => fn(picaClient(key)),
+      async (key: string) => {
+        await ticks.forKey(key); // contract C4: a new account ticks before its first write
+        return fn(picaClient(key));
+      },
       currentKey,
       (fresh) => {
         currentKey = fresh;
