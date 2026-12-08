@@ -5,11 +5,11 @@ import {
   masterSplitPayload,
   asSplitArray,
   ensureMasterOwnership,
-} from "../src/pica/ownership";
-import { PicaMcpError } from "../src/pica/mcpClient";
+} from "../src/core/ownership";
+import { PicaMcpError } from "../src/core/mcpClient";
 
 function fakeClient() {
-  return { callTool: vi.fn() } as unknown as import("../src/pica/mcpClient").PicaMcpClient & {
+  return { callTool: vi.fn() } as unknown as import("../src/core/mcpClient").PicaMcpClient & {
     callTool: ReturnType<typeof vi.fn>;
   };
 }

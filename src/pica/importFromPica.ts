@@ -5,7 +5,7 @@ import { unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { type PicaMcpClient } from "./mcpClient";
+import { type PicaMcpClient } from "../core/mcpClient";
 
 /**
  * Import a song's audio from PICA into the open Live Set (ADR-259, "import

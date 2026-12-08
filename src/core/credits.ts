@@ -1,7 +1,7 @@
 // Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.
 
 import { PicaMcpError, type PicaMcpClient } from "./mcpClient";
-import type { PartNode } from "../session/parts";
+import type { PartNode } from "./parts";
 import { resolvePersonId, type PersonCandidate } from "./people";
 
 export interface CreditRow {

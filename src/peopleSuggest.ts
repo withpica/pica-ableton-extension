@@ -1,6 +1,6 @@
 // Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.
 
-import type { PersonCandidate } from "./pica/people";
+import type { PersonCandidate } from "./core/people";
 
 /** One person as the dialogs receive it: the name to fill, and stage names. */
 export interface SuggestPerson {

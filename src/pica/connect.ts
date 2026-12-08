@@ -10,8 +10,8 @@ import {
   deviceCodeHtml,
   messageHtml,
 } from "../dialogHtml";
-import { startDeviceSignIn, waitForApproval, type WaitOutcome } from "./deviceFlow";
-import { PicaMcpError } from "./mcpClient";
+import { startDeviceSignIn, waitForApproval, type WaitOutcome } from "../core/deviceFlow";
+import { PicaMcpError } from "../core/mcpClient";
 
 type FetchFn = typeof fetch;
 type OpenFn = (url: string) => Promise<boolean>;

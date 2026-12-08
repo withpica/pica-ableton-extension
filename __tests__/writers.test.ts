@@ -1,10 +1,10 @@
 // Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.
 import { describe, it, expect, vi } from "vitest";
-import { saveWriters, summarizeWriters } from "../src/pica/writers";
-import { PicaMcpError } from "../src/pica/mcpClient";
+import { saveWriters, summarizeWriters } from "../src/core/writers";
+import { PicaMcpError } from "../src/core/mcpClient";
 
 function fakeClient() {
-  return { callTool: vi.fn() } as unknown as import("../src/pica/mcpClient").PicaMcpClient & {
+  return { callTool: vi.fn() } as unknown as import("../src/core/mcpClient").PicaMcpClient & {
     callTool: ReturnType<typeof vi.fn>;
   };
 }

@@ -1,6 +1,6 @@
 // Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.
 
-import type { SongSnapshot, TrackKind, TrackSnapshot } from "./snapshot";
+import type { SongSnapshot, TrackKind, TrackSnapshot } from "../core/snapshot";
 
 /**
  * Minimal structural views of the SDK objects we read. The concrete SDK

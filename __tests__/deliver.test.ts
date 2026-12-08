@@ -1,11 +1,11 @@
 // Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.
 
 import { describe, it, expect, vi } from "vitest";
-import { deliverWork, isDeliverableEmail, friendlyDeliverError } from "../src/pica/deliver";
-import { PicaMcpError } from "../src/pica/mcpClient";
+import { deliverWork, isDeliverableEmail, friendlyDeliverError } from "../src/core/deliver";
+import { PicaMcpError } from "../src/core/mcpClient";
 
 function fakeClient(impl: (name: string, args: any) => any) {
-  return { callTool: vi.fn(impl) } as unknown as import("../src/pica/mcpClient").PicaMcpClient & {
+  return { callTool: vi.fn(impl) } as unknown as import("../src/core/mcpClient").PicaMcpClient & {
     callTool: ReturnType<typeof vi.fn>;
   };
 }
@@ -129,7 +129,7 @@ describe("friendlyDeliverError", () => {
   });
 });
 
-import { createWorkLink } from "../src/pica/deliver";
+import { createWorkLink } from "../src/core/deliver";
 
 describe("createWorkLink (a link, no email)", () => {
   const now = new Date("2026-11-22T12:00:00Z");
@@ -207,7 +207,7 @@ describe("createWorkLink (a link, no email)", () => {
   });
 });
 
-import { recipientEmail } from "../src/pica/deliver";
+import { recipientEmail } from "../src/core/deliver";
 
 describe("recipientEmail", () => {
   it("reads the address out of a picked contact, or takes a typed one as is", () => {
@@ -218,7 +218,7 @@ describe("recipientEmail", () => {
   });
 });
 
-import { linkErrorMessage } from "../src/pica/deliver";
+import { linkErrorMessage } from "../src/core/deliver";
 
 describe("linkErrorMessage (never raw error text)", () => {
   it("falls back to plain words for every failure, the API's own message included", () => {
@@ -235,5 +235,22 @@ describe("linkErrorMessage (never raw error text)", () => {
       expect(m).not.toContain("{");
       expect(m).toBe("something went wrong. try again, or make the link on the song in pica.");
     }
+  });
+});
+
+describe("createWorkLink: a blank title", () => {
+  const blank = { workId: "w1", workTitle: "   ", allowDownload: true, now: new Date("2026-11-22T12:00:00Z") };
+  const nameSent = async (args: Parameters<typeof createWorkLink>[1]) => {
+    const client = fakeClient(() => ({ id: "l1", share_url: "https://withpica.com/share/abc" }));
+    await createWorkLink({ client }, args);
+    return (client.callTool.mock.calls[0]![1] as Record<string, unknown>).name;
+  };
+
+  it("names the link after Ableton by default", async () => {
+    expect(await nameSent(blank)).toBe("shared from Ableton");
+  });
+
+  it("names the link after the app it is given", async () => {
+    expect(await nameSent({ ...blank, appName: "Other" })).toBe("shared from Other");
   });
 });

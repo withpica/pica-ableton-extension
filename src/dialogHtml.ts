@@ -1,9 +1,9 @@
 // Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.
 
-import type { MasterOwnershipOutcome } from "./pica/ownership";
-import type { StemChoice } from "./pica/shareStems";
-import { summarizeCredits, type CreditOutcome } from "./pica/credits";
-import { summarizeWriters, type WriterOutcome } from "./pica/writers";
+import type { MasterOwnershipOutcome } from "./core/ownership";
+import type { StemChoice } from "./core/shareStems";
+import { summarizeCredits, type CreditOutcome } from "./core/credits";
+import { summarizeWriters, type WriterOutcome } from "./core/writers";
 import { withFlatStyle } from "./dialogStyles";
 
 /**

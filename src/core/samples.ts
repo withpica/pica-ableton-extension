@@ -1,7 +1,7 @@
 // Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.
 
 import { PicaMcpError, type PicaMcpClient } from "./mcpClient";
-import type { SongSnapshot } from "../session/snapshot";
+import type { SongSnapshot } from "./snapshot";
 
 const SOURCE = "splice";
 const CLEARANCE = "not_required";

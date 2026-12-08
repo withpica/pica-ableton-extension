@@ -2,7 +2,7 @@
 import { describe, it, expect } from "vitest";
 import {
   MAX_UPLOAD_BYTES, exceedsCap, contentTypeFor, presignedArgs, completeArgs, uploadRenderedStem,
-} from "../src/pica/audioUpload";
+} from "../src/core/audioUpload";
 
 describe("contentTypeFor", () => {
   it("maps known audio extensions, defaults to wav", () => {
@@ -58,7 +58,7 @@ describe("uploadRenderedStem", () => {
       if (name === "pica_audio_presigned_upload") return { uploadUrl: "https://s3/put", uploadId: "u1", key: "k", bucket: "b" };
       if (name === "pica_audio_complete_upload") return { audioFileId: "f1" };
       return {};
-    } } as unknown as import("../src/pica/mcpClient").PicaMcpClient;
+    } } as unknown as import("../src/core/mcpClient").PicaMcpClient;
     const fetchFn = (async () => ({ ok: putOk, status: putOk ? 200 : 500 })) as unknown as typeof fetch;
     const readFile = (async (_p: string) => new Uint8Array([1, 2, 3])) as unknown as (p: string) => Promise<Uint8Array>;
     return { calls, client, fetchFn, readFile };

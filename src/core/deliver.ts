@@ -138,6 +138,9 @@ export interface LinkArgs {
   note?: string;
   allowDownload: boolean;
   includedFileIds?: string[];
+  /** Names the link when the title is blank ("shared from <app>"). Defaults to
+   *  "Ableton"; another app reusing src/core passes its own name. */
+  appName?: string;
   /** Injected for tests; defaults to now. */
   now?: Date;
 }
@@ -168,7 +171,7 @@ export async function createWorkLink(deps: DeliverDeps, args: LinkArgs): Promise
   const note = args.note?.trim();
   const payload: Record<string, unknown> = {
     work_id: args.workId,
-    name: args.workTitle.trim() || "shared from Ableton",
+    name: args.workTitle.trim() || `shared from ${args.appName ?? "Ableton"}`,
     // The note, shown on the share page as a quote, goes on in the same call:
     // PICA's create route takes personal_message since pica#4040 (V8).
     ...(note ? { personal_message: note } : {}),

@@ -14,7 +14,7 @@ const writersHtmlFlat = injectFlatStyle(writersHtml);
 const audioHtmlFlat = injectFlatStyle(audioHtml);
 import { statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { PicaMcpClient } from "./pica/mcpClient";
+import { PicaMcpClient } from "./core/mcpClient";
 import {
   readOnly,
   searchWorks,
@@ -43,8 +43,8 @@ import {
 import { readApiKey, readCredentials, keyPrefix } from "./pica/keyStore";
 import { ensureIdentity, destinationLine } from "./pica/identity";
 import { readSong, type SongLike } from "./session/read";
-import { buildMetadata, buildSummary } from "./session/snapshot";
-import { derivePartTree } from "./session/parts";
+import { buildMetadata, buildSummary } from "./core/snapshot";
+import { derivePartTree } from "./core/parts";
 import {
   ensureIntroduced,
   introductionFor,
@@ -54,7 +54,7 @@ import {
   createRecordingForWork,
   NEW_VERSION_TYPES,
   coerceVersionType,
-} from "./pica/register";
+} from "./core/register";
 import {
   buildPrefillTree,
   serializeFrontier,
@@ -64,8 +64,8 @@ import {
   type ExistingCredit,
   type FrontierNode,
   type PrefillNode,
-} from "./pica/credits";
-import { saveWriters, type WriterOutcome } from "./pica/writers";
+} from "./core/credits";
+import { saveWriters, type WriterOutcome } from "./core/writers";
 import {
   fetchPeopleCandidates,
   searchPeople,
@@ -75,9 +75,9 @@ import {
   fetchEmailContacts,
   type PersonCandidate,
   type EmailContact,
-} from "./pica/people";
+} from "./core/people";
 import { peopleSuggestScript, toSuggestPeople, personLabel } from "./peopleSuggest";
-import { detectSpliceSamples, saveSpliceSamples } from "./pica/samples";
+import { detectSpliceSamples, saveSpliceSamples } from "./core/samples";
 import {
   messageHtml,
   linkMessageHtml,
@@ -102,18 +102,18 @@ import {
   type RegisterReport,
   type StepResult,
 } from "./dialogHtml";
-import { deliverWork, isDeliverableEmail, createWorkLink, recipientEmail } from "./pica/deliver";
-import { mapAudioQueryToStems, selectionParam, fetchWorkAudio } from "./pica/shareStems";
-import { isAudioTrack, deriveRenderTargets, computeSongEnd, type TrackLike } from "./session/renderTargets";
+import { deliverWork, isDeliverableEmail, createWorkLink, recipientEmail } from "./core/deliver";
+import { mapAudioQueryToStems, selectionParam, fetchWorkAudio } from "./core/shareStems";
+import { isAudioTrack, deriveRenderTargets, computeSongEnd, type TrackLike } from "./core/renderTargets";
 import { locatorOptions, resolveRange, type CueLike, type RangeChoice } from "./session/locatorRange";
-import { uploadRenderedStem, exceedsCap, MAX_UPLOAD_BYTES } from "./pica/audioUpload";
+import { uploadRenderedStem, exceedsCap, MAX_UPLOAD_BYTES } from "./core/audioUpload";
 import {
   connectAndStoreKey,
   withReconnect,
   safeParse,
   disconnect,
 } from "./pica/connect";
-import { ensureMasterOwnership, type MasterOwnershipOutcome } from "./pica/ownership";
+import { ensureMasterOwnership, type MasterOwnershipOutcome } from "./core/ownership";
 import {
   stemsOpenerLabel,
   stemPhaseLabel,
