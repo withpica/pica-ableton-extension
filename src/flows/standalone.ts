@@ -38,7 +38,7 @@ export async function runSendStemsStandalone(context: Host, hostApiVersion: stri
       context,
       storageDir,
       async (key: string) => {
-        await ticks.forKey(key); // contract C4: a new account ticks before its first write
+        await ticks.forKey(key); // a newly linked account ticks before its first write
         return fn(picaClient(key));
       },
       currentKey,
@@ -99,7 +99,7 @@ export async function runDeliverStandalone(context: Host, hostApiVersion: string
       context,
       storageDir,
       async (key: string) => {
-        await ticks.forKey(key); // contract C4: a new account ticks before its first write
+        await ticks.forKey(key); // a newly linked account ticks before its first write
         return fn(picaClient(key));
       },
       currentKey,

@@ -1,6 +1,6 @@
 // Copyright (c) 2025-2026 Withpica Ltd. All rights reserved.
-// "Your music stays yours" in Ableton: the same tick as the LUNA and REAPER add-ons
-// (withpica/pica-daw-contract C1–C3). Founder, 2026-12-03: "Yes, add the tick (Recommended)".
+// "Your music stays yours" in Ableton: the same tick as other PICA apps.
+// Founder, 2026-12-03: "Yes, add the tick (Recommended)".
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { promises as fs } from "node:fs";
 import { tmpdir } from "node:os";

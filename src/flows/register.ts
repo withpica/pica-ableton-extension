@@ -36,7 +36,7 @@ export async function runRegister(context: Host, hostApiVersion: string): Promis
     apiKey = await connectAndStoreKey(context, storageDir);
     if (!apiKey) return; // user backed out — no error dialog
   }
-  // Nothing is written to PICA without the person's tick (contract C1–C3).
+  // Nothing is written to PICA without the person's tick.
   const consent = await gateWrites(context, storageDir, apiKey);
   if (!consent) return;
   // A reconnect mid-command may link another account: its writes wait for its own tick (C4).
@@ -117,7 +117,7 @@ export async function runRegister(context: Host, hostApiVersion: string): Promis
       context,
       storageDir,
       async (key: string) => {
-        await ticks.forKey(key); // contract C4: a new account ticks before its first write
+        await ticks.forKey(key); // a newly linked account ticks before its first write
         return fn(picaClient(key));
       },
       currentKey,

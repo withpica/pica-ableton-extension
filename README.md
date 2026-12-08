@@ -206,13 +206,13 @@ Before the extension first writes anything to PICA, it shows this line once. Wri
 - The answer is kept beside the key in `pica-credentials.json`, never in the Set. That way a collaborator who opens a shared Set ticks for themselves.
 - Linking another account, or disconnecting, clears it.
 - The register snapshot carries it as `{version, agreedAt}`.
-- The LUNA and REAPER add-ons ask the same thing, in the same way (`withpica/pica-daw-contract`, scenarios C1–C3).
+- Other PICA apps ask the same thing, in the same way.
 
 ## How it works
 
 - Reads the **whole Set** via `context.application.song` — independent of which track you right-clicked (the SDK has no global/Set menu scope, so the action is offered on tracks).
 - Writes over PICA's **MCP JSON-RPC endpoint** (`/api/mcp`): declares identity (`pica_introduce_self`), then `pica_register_set` — a single call that creates the work (with the session snapshot in `metadata`), its master recording, and a 100% master split (no owner set yet) in one round-trip (collapsing what used to be `pica_works_create` + `pica_recordings_create` + `pica_recording_splits_create`). The capture steps follow, each in a single batched call — `pica_recording_credits_update` (one call per performer, all at once, so each instrument saves and each performer reports saved or failed on its own), `pica_work_writers_add` (all writers), and `pica_recording_samples_add` (Splice). Stems render via the SDK's `renderPreFxAudio` and upload direct-to-storage (`pica_audio_presigned_upload` → HTTP PUT → `pica_audio_complete_upload` → `pica_audio_analyze`). This instrumented path makes the new work appear **live in PICA's `/inspect` activity rail**.
-- **Architecture:** a pure, host-independent core (`src/core/*`, `src/pica/*` and `src/session/*`) unit-tested with Vitest, plus the command flows (`src/flows/*`, typed against the small `Host` in `src/host.ts`), thin Ableton wiring (`src/extension.ts`) and the dialogs (`ui/*.html`). Run `npm test` to exercise the core without Live.
+- **Architecture:** a pure, host-independent core (`src/core/*`), Live-side readers (`src/session/*`) and the key, sign-in and import helpers that use Node (`src/pica/*`), all unit-tested with Vitest, plus the command flows (`src/flows/*`, typed against the small `Host` in `src/host.ts`), thin Ableton wiring (`src/extension.ts`) and the dialogs (`ui/*.html`). Run `npm test` to exercise the core without Live.
 
 ## License / IP
 
