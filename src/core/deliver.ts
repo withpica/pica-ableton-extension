@@ -208,7 +208,7 @@ const LINK_ERROR_FALLBACK = "something went wrong. try again, or make the link o
  * What a failed link says: always plain words. The API's own message names
  * fields and routes ("unknown field 'personal_message' on share-links —
  * allowed fields: …", founder smoke 2026-11-23), so it never reaches the
- * screen; extension.ts logs it to the console instead.
+ * screen; the caller logs it to the console instead (Ableton: src/flows/deliver.ts).
  */
 export function linkErrorMessage(_rawMessage: string, _suggestion?: string): string {
   return LINK_ERROR_FALLBACK;
