@@ -7,7 +7,7 @@ import {
   withReconnect,
   disconnect,
 } from "../src/pica/connect";
-import { PicaMcpError } from "../src/pica/mcpClient";
+import { PicaMcpError } from "../src/core/mcpClient";
 
 vi.mock("../src/pica/keyStore", () => ({
   writeApiKey: vi.fn(async () => {}),

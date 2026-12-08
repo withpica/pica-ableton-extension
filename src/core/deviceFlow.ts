@@ -35,12 +35,14 @@ export type PollResult =
 export async function startDeviceSignIn(
   baseUrl: string,
   fetchFn: FetchFn,
+  /** Which app is signing in. Ableton by default; another app reusing src/core passes its own. */
+  client = "ableton",
 ): Promise<DeviceStart | null> {
   try {
     const res = await fetchFn(`${baseUrl}/api/public/connect/device`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ client: "ableton" }),
+      body: JSON.stringify({ client }),
     });
     if (!res.ok) return null;
     const j = (await res.json()) as Record<string, unknown>;

@@ -6,9 +6,8 @@ import { readCredentials, writeCredentials, type StoredConsent } from "./keyStor
  * "Your music stays yours": the tick the person gives before anything leaves Live.
  *
  * Founder, 2026-12-03, via the Orchestrator: "Yes, add the tick (Recommended)" (the same tick as
- * the LUNA and REAPER add-ons, so all three behave the same: withpica/pica-daw-contract
- * scenarios C1–C3), with the wording approved as "Reworded (Recommended)". The wording is the
- * same line PICA's approve page shows (withpica/pica ADR-368 §7, MUSIC_STAYS_YOURS).
+ * other PICA apps, so they behave the same), with the wording approved as "Reworded
+ * (Recommended)". The wording is the same line PICA's approve page shows (MUSIC_STAYS_YOURS).
  *
  * Kept beside the key in pica-credentials.json (keyStore.ts), so it belongs to the person and the
  * account, never to a Set: a collaborator opening a shared Set ticks for themselves. A new key
@@ -37,7 +36,7 @@ export async function saveConsent(storageDir: string, apiKey: string, agreedAt: 
 }
 
 /**
- * The gate every writing command passes first (contract C1): the stored tick, or the person's
+ * The gate every writing command passes first: the stored tick, or the person's
  * answer now. Null means they did not tick, and nothing may be written to PICA.
  */
 export async function ensureConsent(
@@ -52,12 +51,12 @@ export async function ensureConsent(
   return saveConsent(storageDir, apiKey, now().toISOString());
 }
 
-/** The register snapshot carries the tick as written evidence of it (contract C3). */
+/** The register snapshot carries the tick as written evidence of it. */
 export function withConsent(metadata: Record<string, unknown>, consent: StoredConsent): Record<string, unknown> {
   return { ...metadata, consent: { version: consent.version, agreedAt: consent.agreedAt } };
 }
 
-/** The account that signed in mid-command did not tick: nothing more is written (contract C4). */
+/** The account that signed in mid-command did not tick: nothing more is written. */
 export class ConsentDeclinedError extends Error {
   constructor() {
     super("not sent: the account that just connected has not agreed to \"your music stays yours\".");
@@ -66,7 +65,7 @@ export class ConsentDeclinedError extends Error {
 }
 
 /**
- * The tick for whichever key a command is using right now (contract C4). A reconnect mid-command
+ * The tick for whichever key a command is using right now. A reconnect mid-command
  * can link another account's key, and linking drops the tick, so a write with a key other than
  * the one already ticked first asks again (`gate`). If that account does not tick, the write
  * throws ConsentDeclinedError and nothing more is written.

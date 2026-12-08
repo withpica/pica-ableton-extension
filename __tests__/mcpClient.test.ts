@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { PicaMcpClient, PicaMcpError, parseJsonRpcPayload } from "../src/pica/mcpClient";
+import { PicaMcpClient, PicaMcpError, parseJsonRpcPayload } from "../src/core/mcpClient";
 
 describe("parseJsonRpcPayload", () => {
   it("parses a plain JSON body", () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { deriveKey, buildMetadata, buildSummary, type SongSnapshot } from "../src/session/snapshot";
+import { deriveKey, buildMetadata, buildSummary, type SongSnapshot } from "../src/core/snapshot";
 
 const sample: SongSnapshot = {
   tempo: 124.0,

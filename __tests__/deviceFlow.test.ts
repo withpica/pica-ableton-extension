@@ -6,7 +6,7 @@ import {
   pollDeviceToken,
   waitForApproval,
   type DeviceStart,
-} from "../src/pica/deviceFlow";
+} from "../src/core/deviceFlow";
 
 const BASE = "https://withpica.com";
 const KEY = "withpica_live_" + "c".repeat(64);
@@ -119,5 +119,24 @@ describe("waitForApproval", () => {
     const sleep = vi.fn(async (ms: number) => { t += ms; return true; });
     const f = vi.fn(async () => reply(400, { error: "authorization_pending" })) as unknown as typeof fetch;
     expect(await waitForApproval(BASE, { ...START, expiresIn: 12 }, signal, f, sleep, clock)).toEqual({ kind: "expired" });
+  });
+});
+
+describe("startDeviceSignIn: which app asks", () => {
+  const ok = () =>
+    seq(reply(200, { device_code: "d", user_code: "u", verification_uri: `${BASE}/connect/device` }));
+  const sentClient = (f: typeof fetch) =>
+    JSON.parse(String((vi.mocked(f).mock.calls[0]![1] as RequestInit).body)).client;
+
+  it("asks as ableton by default", async () => {
+    const f = ok();
+    await startDeviceSignIn(BASE, f);
+    expect(sentClient(f)).toBe("ableton");
+  });
+
+  it("asks as the app it is given", async () => {
+    const f = ok();
+    await startDeviceSignIn(BASE, f, "other");
+    expect(sentClient(f)).toBe("other");
   });
 });

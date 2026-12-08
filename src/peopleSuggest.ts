@@ -1,6 +1,6 @@
 // Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.
 
-import type { PersonCandidate } from "./pica/people";
+import type { PersonCandidate } from "./core/people";
 
 /** One person as the dialogs receive it: the name to fill, and stage names. */
 export interface SuggestPerson {
@@ -52,7 +52,7 @@ export function toSuggestPeople(candidates: PersonCandidate[], ownName?: string 
  * a datalist's popup, so typing a name already in the catalogue suggested
  * nothing (founder, 2026-10-30). This draws its own list under the field.
  *
- * Runs INSIDE the dialog: extension.ts injects it as source text
+ * Runs INSIDE the dialog: the register and attribution flows (src/flows) inject it as source text
  * (`peopleSuggestScript`), so it must be self-contained (no imports, no
  * outer references) and plain enough to survive minification. It acts on any
  * input with `list="people"` or `data-people`, including rows added later,

@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
-import { ensureIntroduced, registerSet, findExistingRegistration, DuplicateWorkError, createRecordingForWork, NEW_VERSION_TYPES, coerceVersionType, type RegisterInput } from "../src/pica/register";
-import { PicaMcpError } from "../src/pica/mcpClient";
+import { ensureIntroduced, registerSet, findExistingRegistration, DuplicateWorkError, createRecordingForWork, NEW_VERSION_TYPES, coerceVersionType, type RegisterInput } from "../src/core/register";
+import { PicaMcpError } from "../src/core/mcpClient";
 
 function fakeClient() {
-  return { callTool: vi.fn() } as unknown as import("../src/pica/mcpClient").PicaMcpClient & {
+  return { callTool: vi.fn() } as unknown as import("../src/core/mcpClient").PicaMcpClient & {
     callTool: ReturnType<typeof vi.fn>;
   };
 }
@@ -205,7 +205,7 @@ describe("primary_artist_id linking", () => {
         calls.push({ name, args });
         return { id: "rec1" };
       },
-    } as unknown as import("../src/pica/mcpClient").PicaMcpClient;
+    } as unknown as import("../src/core/mcpClient").PicaMcpClient;
     await createRecordingForWork(client, {
       workId: "w1", title: "T", artistName: "Elle", versionType: "master", primaryArtistId: "p1",
     });
@@ -219,7 +219,7 @@ describe("primary_artist_id linking", () => {
         calls.push({ name, args });
         return { id: "rec1" };
       },
-    } as unknown as import("../src/pica/mcpClient").PicaMcpClient;
+    } as unknown as import("../src/core/mcpClient").PicaMcpClient;
     await createRecordingForWork(client, {
       workId: "w1", title: "T", artistName: "Elle", versionType: "master",
     });
@@ -233,7 +233,7 @@ describe("primary_artist_id linking", () => {
         calls.push({ name, args });
         return { work_id: "w1", recording_id: "r1", master_ownership: "created" };
       },
-    } as unknown as import("../src/pica/mcpClient").PicaMcpClient;
+    } as unknown as import("../src/core/mcpClient").PicaMcpClient;
     await registerSet(client, { ...input, primaryArtistId: "p9" });
     const reg = calls.find((c) => c.name === "pica_register_set");
     expect(reg!.args.primary_artist_id).toBe("p9");
@@ -246,7 +246,7 @@ describe("primary_artist_id linking", () => {
         calls.push({ name, args });
         return { work_id: "w1", recording_id: "r1", master_ownership: "created" };
       },
-    } as unknown as import("../src/pica/mcpClient").PicaMcpClient;
+    } as unknown as import("../src/core/mcpClient").PicaMcpClient;
     await registerSet(client, input);
     const reg = calls.find((c) => c.name === "pica_register_set");
     expect(reg!.args.primary_artist_id).toBeUndefined();

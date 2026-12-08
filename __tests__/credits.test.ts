@@ -12,12 +12,12 @@ import {
   type ExistingCredit,
   type FrontierNode,
   type CreditOutcome,
-} from "../src/pica/credits";
-import { derivePartTree, type PartNode } from "../src/session/parts";
-import { PicaMcpError } from "../src/pica/mcpClient";
+} from "../src/core/credits";
+import { derivePartTree, type PartNode } from "../src/core/parts";
+import { PicaMcpError } from "../src/core/mcpClient";
 
 function fakeClient() {
-  return { callTool: vi.fn() } as unknown as import("../src/pica/mcpClient").PicaMcpClient & {
+  return { callTool: vi.fn() } as unknown as import("../src/core/mcpClient").PicaMcpClient & {
     callTool: ReturnType<typeof vi.fn>;
   };
 }

@@ -1,8 +1,8 @@
 // Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.
 
 import { describe, it, expect } from "vitest";
-import { derivePartTree } from "../src/session/parts";
-import type { SongSnapshot, TrackSnapshot } from "../src/session/snapshot";
+import { derivePartTree } from "../src/core/parts";
+import type { SongSnapshot, TrackSnapshot } from "../src/core/snapshot";
 
 function track(over: Partial<TrackSnapshot> & { name: string }): TrackSnapshot {
   return {

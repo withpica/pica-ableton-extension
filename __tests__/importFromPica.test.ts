@@ -25,7 +25,7 @@ import {
   ImportCancelled,
   type ImportFile,
 } from "../src/pica/importFromPica";
-import { PicaMcpClient } from "../src/pica/mcpClient";
+import { PicaMcpClient } from "../src/core/mcpClient";
 
 const file = (over: Partial<ImportFile> = {}): ImportFile => ({
   id: "f1",

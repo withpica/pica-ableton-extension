@@ -1,6 +1,6 @@
 // Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.
 
-import type { ExtensionContext } from "@ableton-extensions/sdk";
+import type { HostUi } from "../host";
 import { writeApiKey, clearCredentials } from "./keyStore";
 import { resolveIdentity, destinationLine } from "./identity";
 import { openInBrowser } from "./openBrowser";
@@ -10,8 +10,8 @@ import {
   deviceCodeHtml,
   messageHtml,
 } from "../dialogHtml";
-import { startDeviceSignIn, waitForApproval, type WaitOutcome } from "./deviceFlow";
-import { PicaMcpError } from "./mcpClient";
+import { startDeviceSignIn, waitForApproval, type WaitOutcome } from "../core/deviceFlow";
+import { PicaMcpError } from "../core/mcpClient";
 
 type FetchFn = typeof fetch;
 type OpenFn = (url: string) => Promise<boolean>;
@@ -66,7 +66,7 @@ async function persistKey(
  * With `allowAnother`, "not me" returns "another" so the caller can ask again.
  */
 async function confirmAndStore(
-  context: ExtensionContext<"1.0.0">,
+  context: HostUi,
   storageDir: string,
   key: string,
   fetchFn: FetchFn,
@@ -95,7 +95,7 @@ async function confirmAndStore(
  * paste dialog. Persists and returns the key, else null.
  */
 async function promptAndStorePastedKey(
-  context: ExtensionContext<"1.0.0">,
+  context: HostUi,
   storageDir: string,
   fetchFn: FetchFn,
   openFn: OpenFn,
@@ -135,7 +135,7 @@ const DEVICE_ENDINGS: Record<Exclude<WaitOutcome["kind"], "key" | "cancelled">, 
  * null when they cancelled or it ended without a key (they are told why).
  */
 async function deviceSignIn(
-  context: ExtensionContext<"1.0.0">,
+  context: HostUi,
   start: NonNullable<Awaited<ReturnType<typeof startDeviceSignIn>>>,
   fetchFn: FetchFn,
   openFn: OpenFn,
@@ -174,7 +174,7 @@ async function deviceSignIn(
  * Persists and returns the key, or null if the user backed out.
  */
 export async function connectAndStoreKey(
-  context: ExtensionContext<"1.0.0">,
+  context: HostUi,
   storageDir: string,
   fetchFn: FetchFn = fetch,
   openFn: OpenFn = openInBrowser,
@@ -236,7 +236,7 @@ export async function disconnect(storageDir: string): Promise<boolean> {
  * other error propagates.
  */
 export async function withReconnect<T>(
-  context: ExtensionContext<"1.0.0">,
+  context: HostUi,
   storageDir: string,
   make: (key: string) => Promise<T>,
   key: string,

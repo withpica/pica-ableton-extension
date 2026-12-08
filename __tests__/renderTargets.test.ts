@@ -1,6 +1,6 @@
 // Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.
 import { describe, it, expect } from "vitest";
-import { isAudioTrack, computeSongEnd, deriveRenderTargets } from "../src/session/renderTargets";
+import { isAudioTrack, computeSongEnd, deriveRenderTargets } from "../src/core/renderTargets";
 
 const audioViaCtor = { name: "Drums", constructor: { className: "AudioTrack" } };
 const audioViaProp = { name: "Vox", className: "AudioTrack" };

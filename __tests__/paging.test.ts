@@ -1,9 +1,9 @@
 // Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.
 
 import { describe, it, expect } from "vitest";
-import { nextOffset, loadAllPages } from "../src/pica/paging";
-import { fetchWorkAudio } from "../src/pica/shareStems";
-import type { PicaMcpClient } from "../src/pica/mcpClient";
+import { nextOffset, loadAllPages } from "../src/core/paging";
+import { fetchWorkAudio } from "../src/core/shareStems";
+import type { PicaMcpClient } from "../src/core/mcpClient";
 
 describe("nextOffset", () => {
   it("reads has_more / next_offset at the top (pica_people_query)", () => {

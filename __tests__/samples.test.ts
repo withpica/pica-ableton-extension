@@ -1,12 +1,12 @@
 // Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.
 
 import { describe, it, expect, vi } from "vitest";
-import { detectSpliceSamples, saveSpliceSamples } from "../src/pica/samples";
-import type { SongSnapshot } from "../src/session/snapshot";
-import { PicaMcpError } from "../src/pica/mcpClient";
+import { detectSpliceSamples, saveSpliceSamples } from "../src/core/samples";
+import type { SongSnapshot } from "../src/core/snapshot";
+import { PicaMcpError } from "../src/core/mcpClient";
 
 function fakeClient() {
-  return { callTool: vi.fn() } as unknown as import("../src/pica/mcpClient").PicaMcpClient & {
+  return { callTool: vi.fn() } as unknown as import("../src/core/mcpClient").PicaMcpClient & {
     callTool: ReturnType<typeof vi.fn>;
   };
 }

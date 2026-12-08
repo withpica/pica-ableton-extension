@@ -1,6 +1,6 @@
 // Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.
 import { describe, it, expect } from "vitest";
-import { mapAudioQueryToStems, selectionParam } from "../src/pica/shareStems";
+import { mapAudioQueryToStems, selectionParam } from "../src/core/shareStems";
 
 describe("mapAudioQueryToStems", () => {
   it("prefers stem_label, falls back to filename, carries file_type + id", () => {

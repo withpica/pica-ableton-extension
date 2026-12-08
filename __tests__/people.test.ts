@@ -1,7 +1,7 @@
 // Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.
 
 import { describe, it, expect, vi } from "vitest";
-import { toPersonCandidates, candidateNames, resolvePersonId, fetchPeopleCandidates } from "../src/pica/people";
+import { toPersonCandidates, candidateNames, resolvePersonId, fetchPeopleCandidates } from "../src/core/people";
 
 describe("toPersonCandidates", () => {
   it("unwraps {people}, maps id/name/stage_names, drops blank/idless, dedupes by id", () => {
@@ -73,7 +73,7 @@ describe("fetchPeopleCandidates", () => {
         calls.push(args);
         return pages[call++] ?? { people: [], has_more: false };
       },
-    } as unknown as import("../src/pica/mcpClient").PicaMcpClient;
+    } as unknown as import("../src/core/mcpClient").PicaMcpClient;
     return { client, calls };
   }
   const rows = (n: number, from = 0): Row[] => Array.from({ length: n }, (_, i) => ({ id: `a${from + i}`, name: `A${from + i}` }));
@@ -105,12 +105,12 @@ describe("fetchPeopleCandidates", () => {
         if (call++ === 0) return { people: rows(60), has_more: true, next_offset: 60 };
         throw new Error("timeout");
       },
-    } as unknown as import("../src/pica/mcpClient").PicaMcpClient;
+    } as unknown as import("../src/core/mcpClient").PicaMcpClient;
     expect(await fetchPeopleCandidates(client)).toHaveLength(60);
   });
 
   it("lets the first page's error through, so the caller can say the people did not load", async () => {
-    const client = { callTool: async () => { throw new Error("401"); } } as unknown as import("../src/pica/mcpClient").PicaMcpClient;
+    const client = { callTool: async () => { throw new Error("401"); } } as unknown as import("../src/core/mcpClient").PicaMcpClient;
     await expect(fetchPeopleCandidates(client)).rejects.toThrow("401");
   });
 
@@ -134,7 +134,7 @@ describe("fetchPeopleCandidates", () => {
   });
 });
 
-import { toEmailContacts, fetchEmailContacts } from "../src/pica/people";
+import { toEmailContacts, fetchEmailContacts } from "../src/core/people";
 
 describe("toEmailContacts", () => {
   it("keeps people with a name and a usable email, one per email", () => {
@@ -224,7 +224,7 @@ describe("fetchPeopleCandidates with the account's own name", () => {
   });
 });
 
-import { searchPeople } from "../src/pica/people";
+import { searchPeople } from "../src/core/people";
 
 // b9 2026-11-23: any one-word name or band past the loaded list was invisible,
 // so the artist is also searched in PICA by what was typed.
@@ -248,7 +248,7 @@ describe("searchPeople", () => {
   });
 });
 
-import { hasExactMatch } from "../src/pica/people";
+import { hasExactMatch } from "../src/core/people";
 
 describe("hasExactMatch", () => {
   it("is true for a name or stage name, case and spaces aside, and false otherwise", () => {
