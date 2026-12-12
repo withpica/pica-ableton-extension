@@ -62,7 +62,7 @@ export function activate(activation: ActivationContext): void {
   void context.ui.registerContextMenuAction("AudioTrack", "Import from PICA…", IMPORT_ID);
   void context.ui.registerContextMenuAction("MidiTrack", "Import from PICA…", IMPORT_ID);
 
-  // ADR-259: the deliberate route to "who am I connected as", and the only way
+  // The deliberate route to "who am I connected as", and the only way
   // to change account or sign out without editing the filesystem. Until this
   // existed the connect flow could ONLY be reached by having no key or by a
   // 401 / insufficient scope, so a user validly connected to the WRONG account

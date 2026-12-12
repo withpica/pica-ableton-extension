@@ -7,7 +7,7 @@ import {
 } from "./keyStore";
 
 /**
- * Who the stored key writes as (ADR-259).
+ * Who the stored key writes as.
  *
  * Resolved from `GET /api/admin/me`, which is the ONLY caller-identity read a
  * scoped connection key can make:

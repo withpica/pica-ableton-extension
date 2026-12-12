@@ -413,7 +413,7 @@ describe("flat picker/report/choice dialogs", () => {
 });
 
 /**
- * ADR-259 identity + disconnect dialogs.
+ * Identity + disconnect dialogs.
  */
 describe("destinationRow / deliverHtml destination", () => {
   it("renders the account as a flat kv row", () => {

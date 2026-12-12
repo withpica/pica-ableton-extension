@@ -31,7 +31,7 @@ const ME_PAYLOAD = {
 };
 
 /**
- * Minting resolves the connected identity (ADR-259), so both connect paths and
+ * Minting resolves the connected identity, so both connect paths and
  * the reconnect path now make a request. Every one of them takes an injected
  * fetch; nothing here touches the global, which __tests__/setup.ts has turned
  * into a tripwire precisely so an omission fails instead of reaching prod.

@@ -35,7 +35,7 @@ export class DuplicateWorkError extends Error {
 // do not share one client across unrelated user sessions.
 const introduced = new WeakSet<PicaMcpClient>();
 
-/** Who the extension says it is to PICA (ADR-247), for every flow. */
+/** Who the extension says it is to PICA (PICA's introduction gate), for every flow. */
 export function introductionFor(liveVersion: string): { agent_name: string; agent_role: string } {
   return {
     agent_name: liveVersion ? `Ableton Live Extension ${liveVersion}` : "Ableton Live Extension",
@@ -43,7 +43,7 @@ export function introductionFor(liveVersion: string): { agent_name: string; agen
   };
 }
 
-/** Declare identity (ADR-247) once per client instance, so writes land in the /inspect live feed. */
+/** Declare identity (PICA's introduction gate) once per client instance, so writes land in the /inspect live feed. */
 export async function ensureIntroduced(client: PicaMcpClient, liveVersion: string): Promise<void> {
   if (introduced.has(client)) return;
   await client.callTool("pica_introduce_self", introductionFor(liveVersion));

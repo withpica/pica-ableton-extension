@@ -8,7 +8,7 @@ import { pipeline } from "node:stream/promises";
 import { type PicaMcpClient } from "../core/mcpClient";
 
 /**
- * Import a song's audio from PICA into the open Live Set (ADR-259, "import
+ * Import a song's audio from PICA into the open Live Set ("import
  * from PICA"). Read-only on PICA: every call is a query or a GET, pinned by
  * READ_ONLY_TOOLS below. Pure and host-independent except downloadToFile,
  * which takes its fetch and writes to the path it is given.

@@ -4,7 +4,7 @@ Register your Ableton Live Set as a **work + master recording** in [PICA](https:
 
 Right-click a track → **Register Set in PICA** → a confirm panel shows the captured session (tracks, devices, samples, tempo, key). You add a title + artist; it creates one `work` and its master `recording` in your catalog and gives you the link. The full session snapshot is stashed on the work for later enrichment. Nothing is written until you confirm.
 
-This covers **Stages 1–3** of ADR-259 ("PICA inside the DAW") plus the register-flow refinements that followed: register-from-Set, the attribution checklist (per-instrument draft credits, expandable per group), composition writers, automatic Splice-sample attribution, master-ownership capture, an existing-people typeahead for the artist/credit/writer fields, a single consolidated final report, uploading audio (stems rendered in-extension; the master via a one-click web upload), and sharing a registered work from inside Live (Stage 5).
+This covers **Stages 1–3** of "PICA inside the DAW" plus the register-flow refinements that followed: register-from-Set, the attribution checklist (per-instrument draft credits, expandable per group), composition writers, automatic Splice-sample attribution, master-ownership capture, an existing-people typeahead for the artist/credit/writer fields, a single consolidated final report, uploading audio (stems rendered in-extension; the master via a one-click web upload), and sharing a registered work from inside Live (Stage 5).
 
 ## Requirements
 
@@ -81,8 +81,7 @@ not reach PICA to check — the key may still be valid.
 > **Disconnect is local.** It removes the key from this machine; it does **not**
 > revoke it. The key stays valid until you remove it in
 > `withpica.com/settings?tab=connection` — match it by the prefix the disconnect
-> dialog shows. A server-side revoke is scoped in
-> `docs/follow-ups/2026-07-29-adr259-self-revoke-endpoint.md` in the PICA repo.
+> dialog shows. A server-side revoke is planned in PICA.
 
 Note that **removing and re-adding the `.ablx` does not clear the key**:
 credentials live in `Extensions Data/<extension-id>/`, keyed to the extension ID

@@ -1,4 +1,4 @@
-# ADR-259 Stage 2.5 #3 — Register as a new version
+# PICA inside the DAW, Stage 2.5 #3 — Register as a new version
 
 **Date:** 2026-06-14
 **Status:** Design — awaiting review

@@ -224,7 +224,7 @@ export async function connectAndStoreKey(
  * reachable with this key's scopes — DELETE /api/admin/api-keys requires the
  * `admin` scope AND the key's row id, neither of which a connection key has.
  * The account dialog therefore says so and shows the key prefix to revoke by.
- * Scoped in docs/follow-ups/2026-07-29-adr259-self-revoke-endpoint.md.
+ * A server-side self-revoke endpoint is planned in PICA.
  */
 export async function disconnect(storageDir: string): Promise<boolean> {
   return clearCredentials(storageDir);

@@ -90,7 +90,7 @@ export function hasExactMatch(name: string, candidates: PersonCandidate[]): bool
  * Resolve a typed performer name to a person id by EXACT (case/space-insensitive)
  * match against any candidate's name or stage names. Returns the id only when
  * EXACTLY ONE candidate matches; undefined for zero or ambiguous (>1) matches —
- * the server then resolves the free-text name (ADR-255).
+ * the server then resolves the free-text name (PICA's name resolver).
  */
 export function resolvePersonId(name: string, candidates: PersonCandidate[]): string | undefined {
   const q = norm(name);

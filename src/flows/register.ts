@@ -50,7 +50,7 @@ export async function runRegister(context: Host, hostApiVersion: string): Promis
 
   // Fetch the org's people once, up front — powers the artist typeahead here and
   // the credit/writer typeaheads later (one fetch for the whole flow). Best-effort.
-  // The connected account resolves alongside it (ADR-259) so naming the
+  // The connected account resolves alongside it so naming the
   // destination costs no extra wall-clock before the panel paints.
   // The account's own name is also searched for (fetchPeopleCandidates), so
   // the identity resolves first; it is cached after the first run.

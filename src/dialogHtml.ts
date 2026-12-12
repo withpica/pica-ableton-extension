@@ -120,7 +120,7 @@ export function pasteKeyHtml(connectUrl: string = `${BASE_URL}/connect/ableton`)
 }
 
 /**
- * Device sign-in: the code to approve in the browser (ADR-259 device flow).
+ * Device sign-in: the code to approve in the browser (device flow).
  *
  * Bridges {open:true} (open the browser on the approve page, then wait),
  * {wait:true} (the person goes there themselves), {paste:true} (fall back to
@@ -171,7 +171,7 @@ export function confirmKeyAccountHtml(destination: string): string {
 
 /**
  * The account dialog: who this Live install writes as, and the two ways out
- * of it (ADR-259).
+ * of it.
  *
  * Reachable without a failed write, which is the point. Before this, the ONLY
  * triggers for the connect flow were an absent key and a 401 / insufficient
@@ -273,7 +273,7 @@ export function titlePromptHtml(
 }
 
 /**
- * The connected-identity line every about-to-write dialog carries (ADR-259).
+ * The connected-identity line every about-to-write dialog carries.
  *
  * Rendered as a quiet row rather than a warning: it is the answer to "which
  * catalogue is this going into", which on a shared machine is the difference
@@ -540,7 +540,7 @@ export function finalReportHtml(report: RegisterReport): string {
 }
 
 // ---------------------------------------------------------------------------
-// Import from PICA (ADR-259)
+// Import from PICA
 // ---------------------------------------------------------------------------
 
 /**
