@@ -91,7 +91,7 @@ export async function ensureIdentity(
   return resolved;
 }
 
-/** "soundslikefez (hi@soundslikefez.com)", or the best available part. */
+/** "example-artist (hi@example.com)", or the best available part. */
 export function identityLabel(identity: ConnectedIdentity | null): string {
   if (!identity) return "unconfirmed account";
   const who = identity.email ?? identity.fullName;

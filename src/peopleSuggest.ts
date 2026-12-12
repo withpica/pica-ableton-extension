@@ -10,9 +10,9 @@ export interface SuggestPerson {
 
 /**
  * How a person reads in a list: the name, then any other names they go by
- * that differ from it. "Fez · Féz, Fez, Feranmi Oguns" repeated the name and
+ * that differ from it. "Fey · Féy, Fey, Fenna Example" repeated the name and
  * read as one long name (founder smoke 2026-11-25). Case is ignored when
- * comparing, accents are not, so "Féz" still shows beside "Fez".
+ * comparing, accents are not, so "Féy" still shows beside "Fey".
  * Copy: e1 (2026-11-25). The dialog's own copy of this rule, inside
  * installPeopleSuggest, is pinned to it by a test.
  */
@@ -73,7 +73,7 @@ export function installPeopleSuggest(
     return p && typeof p.name === "string" && p.name.trim();
   });
 
-  // Accents fold on both sides, so "fe" finds "Féz" and "fez" does too.
+  // Accents fold on both sides, so "fe" finds "Féy" and "fey" does too.
   function norm(s: string): string {
     return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
   }
@@ -95,8 +95,8 @@ export function installPeopleSuggest(
       else if (stages.some(function (st) { return st.indexOf(query) === 0; })) s = 2;
       else if (name.indexOf(query) >= 0 || stages.some(function (st) { return st.indexOf(query) >= 0; })) s = 3;
       if (s < 0) continue;
-      // Shown spellings compare without folding, so "Féz" still shows beside
-      // "Fez". The same rule as personLabel (pinned by a test).
+      // Shown spellings compare without folding, so "Féy" still shows beside
+      // "Fey". The same rule as personLabel (pinned by a test).
       var plain = p.name.trim().toLowerCase();
       // No prototype: a stage name like "constructor" is a name, not a key that is already there.
       var seenAlias: Record<string, boolean> = Object.create(null);

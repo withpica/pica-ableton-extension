@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript, Vitest, esbuild, `@ableton-extensions/sdk`. Spec: `docs/specs/2026-06-14-register-as-new-version-design.md`.
 
-**Repo/branch:** `/Users/fez/pica-ableton-extension`, branch `feat/register-as-new-version` (already created off `main`).
+**Repo/branch:** `~/pica-ableton-extension`, branch `feat/register-as-new-version` (already created off `main`).
 
 **Commands:** test `npx vitest run` (single file: `npx vitest run __tests__/<f>.test.ts`); typecheck `npx tsc --noEmit`; package `npm run package` (→ `dist/pica.ablx`).
 
@@ -50,11 +50,11 @@ describe("createRecordingForWork", () => {
   it("creates a recording under the work with the given version type", async () => {
     const client = { callTool: vi.fn().mockResolvedValue({ id: "rec-1" }) } as any;
     const out = await createRecordingForWork(client, {
-      workId: "work-1", title: "Song", artistName: "Féz", versionType: "remix",
+      workId: "work-1", title: "Song", artistName: "Féy", versionType: "remix",
     });
     expect(out).toEqual({ recordingId: "rec-1" });
     expect(client.callTool).toHaveBeenCalledWith("pica_recordings_create", {
-      title: "Song", artist_name: "Féz", version_type: "remix", work_id: "work-1",
+      title: "Song", artist_name: "Féy", version_type: "remix", work_id: "work-1",
     });
   });
 

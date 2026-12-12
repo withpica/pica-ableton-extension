@@ -2,7 +2,7 @@
 
 **Date:** 2026-06-14
 **Status:** Design — awaiting review
-**Repo:** Ableton extension (`/Users/fez/pica-ableton-extension`) — extension-only, no PICA backend change.
+**Repo:** Ableton extension (`~/pica-ableton-extension`) — extension-only, no PICA backend change.
 **Predecessors:** Stage 1 (register Set), Stage 2 (credits checklist), Stage 2.5 #1 (Connect via login). All on `main`.
 
 ---

@@ -114,7 +114,7 @@ export async function fetchPeopleCandidates(
 ): Promise<PersonCandidate[]> {
   const all: PersonCandidate[] = [];
   // PICA lists people by surname with blanks last, so a one-word name (the
-  // founder's "Féz", smoke 2026-11-23, twice) sits at the very end of a big
+  // founder's own stage name, smoke 2026-11-23, twice) sits at the very end of a big
   // catalogue, past what one dialog loads. The account holder's own name is
   // the one most often typed, so it is also looked up by name, which PICA
   // matches ignoring accents (search_people_ids).

@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- **Repo:** `/Users/fez/pica-ableton-extension`, branch `feat/adr259-flat-dialogs` (stacked on `feat/adr259-share-stem-picker`). Confirm `git branch --show-current` before editing.
+- **Repo:** `~/pica-ableton-extension`, branch `feat/adr259-flat-dialogs` (stacked on `feat/adr259-share-stem-picker`). Confirm `git branch --show-current` before editing.
 - **Purely presentational.** No dialog added/removed/merged/reordered. Every element `id`, `class` the JS reads (`.stem-row`, `.credit-row`, `.writer-row`, `.instrument`, `.who`, `.children`), `data-*`, `datalist`, `name`, every `escapeHtml(...)` call, and every `bridgeSend(...)` payload stays byte-identical. Only visual markup + styles change.
 - **Vitest is transpile-only** → ALSO run `npm run typecheck` (use `arr[0]!` for indexed access). Every new `.ts` first line: `// Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.`
 - **Lowercase** (proper nouns/codes excepted); **NO em dashes** (this includes fixing the existing em dash in `finalReportHtml`).
