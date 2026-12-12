@@ -130,6 +130,10 @@ describe("tempo", () => {
     expect(songTempo(null, [file({ bpm: 120 }), file({ id: "f2", bpm: 120.3 })])).toEqual({ bpm: 120, source: "measured" });
     expect(songTempo(null, [file({ bpm: 120 }), file({ id: "f2", bpm: 90 })])).toBeNull();
     expect(songTempo({ capturedFrom: "other", tempo: 92 }, [])).toBeNull();
+    // A song another PICA DAW app registered: its own name, plus the DAW-session marker.
+    expect(songTempo({ capturedFrom: "other-daw", dawSession: true, tempo: 92 }, [])).toEqual({ bpm: 92, source: "session" });
+    expect(songKey({ capturedFrom: "other-daw", dawSession: true, key: "A Minor" }, [])).toEqual({ key: "A Minor", source: "session" });
+    expect(songTempo({ capturedFrom: "other-daw", dawSession: "yes", tempo: 92 }, [])).toBeNull();
   });
 
   it("asks only when the tempo is known, the set has clips, and they differ", () => {
