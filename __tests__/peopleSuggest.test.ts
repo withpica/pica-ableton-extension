@@ -13,7 +13,7 @@ const creditsHtml = readFileSync(new URL("../ui/credits.html", import.meta.url),
  * tests drive the page's own list and never touch a datalist.
  */
 const PEOPLE: SuggestPerson[] = [
-  { name: "Joseph Oyelade", stageNames: ["Kehinde"] },
+  { name: "Joan Testperson", stageNames: ["Testone"] },
   { name: "James Large", stageNames: [] },
   { name: "Fey", stageNames: ["Féy", "ExampleArtist"] },
   { name: "Jo Bloggs", stageNames: [] },
@@ -45,7 +45,7 @@ describe("installPeopleSuggest: matching", () => {
   const { match } = installPeopleSuggest(new JSDOM("<body></body>").window.document, PEOPLE);
 
   it("suggests names that start with what was typed, first, the shorter (closer) one ahead", () => {
-    expect(match("jo").map((m) => m.name)).toEqual(["Jo Bloggs", "Joseph Oyelade"]);
+    expect(match("jo").map((m) => m.name)).toEqual(["Jo Bloggs", "Joan Testperson"]);
   });
 
   // Founder smoke 2026-11-23: "Féy" did not come up for "F" or "Fe".
@@ -63,7 +63,7 @@ describe("installPeopleSuggest: matching", () => {
 
   it("matches a later word in the name, and a stage name", () => {
     expect(match("large").map((m) => m.name)).toEqual(["James Large"]);
-    expect(match("kehin").map((m) => m.name)).toEqual(["Joseph Oyelade"]);
+    expect(match("teston").map((m) => m.name)).toEqual(["Joan Testperson"]);
   });
 
   it("shows the stage name beside the name, but fills the name", () => {
@@ -89,18 +89,18 @@ describe("the injected script in a dialog", () => {
   it("enter picks the highlighted suggestion; arrows move the highlight", () => {
     const d = dialog();
     d.type("jo");
-    expect(d.shown()).toEqual(["Jo Bloggs", "Joseph Oyelade (also Kehinde)"]);
+    expect(d.shown()).toEqual(["Jo Bloggs", "Joan Testperson (also Testone)"]);
     d.key("ArrowDown");
     d.key("Enter");
-    expect(d.who.value).toBe("Joseph Oyelade");
+    expect(d.who.value).toBe("Joan Testperson");
     expect(d.visible()).toBe(false);
   });
 
   it("a stage-name match fills the person's name, so the exact-match link still happens", () => {
     const d = dialog();
-    d.type("kehinde");
+    d.type("testone");
     d.key("Enter");
-    expect(d.who.value).toBe("Joseph Oyelade");
+    expect(d.who.value).toBe("Joan Testperson");
   });
 
   it("escape closes the list and leaves what was typed", () => {
@@ -204,7 +204,7 @@ describe("personLabel", () => {
 describe("the dialog's label matches personLabel (e1, 2026-11-25)", () => {
   it.each([
     ["Fey", ["Féy", "Fey", "fey", " Fenna Example ", "Feach", "feach"]],
-    ["Joseph Oyelade", ["Kehinde"]],
+    ["Joan Testperson", ["Testone"]],
     ["Sam", []],
     ["Ana", ["", "  ", "ANA"]],
     ["Max", ["Constructor", "toString", "__proto__"]],

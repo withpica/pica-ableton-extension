@@ -600,7 +600,7 @@ import { personPickHtml } from "../src/dialogHtml";
 describe("personPickHtml", () => {
   it("chooses the match with the typed name, and offers a new person too", () => {
     const html = personPickHtml("artist", "Rae", [
-      { id: "p1", label: "Fezile Dube", same: false },
+      { id: "p1", label: "Test Person", same: false },
       { id: "p2", label: "Raé (also ExampleArtist)", same: true },
     ]);
     expect(html).toContain("pica / which artist?");
