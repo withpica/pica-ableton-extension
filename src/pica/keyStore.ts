@@ -158,8 +158,8 @@ export async function writeIdentity(
  * directory (`.bak`, `.off`) are the user's files, not ours to remove.
  *
  * NOTE: this unlinks the local key. It does not revoke it at PICA — the key
- * stays valid until revoked in /settings. See
- * docs/follow-ups/2026-07-29-adr259-self-revoke-endpoint.md.
+ * stays valid until revoked in /settings. A server-side self-revoke endpoint
+ * is planned in PICA.
  */
 export async function clearCredentials(storageDir: string): Promise<boolean> {
   try {

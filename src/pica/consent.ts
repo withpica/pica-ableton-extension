@@ -5,7 +5,7 @@ import { readCredentials, writeCredentials, type StoredConsent } from "./keyStor
 /**
  * "Your music stays yours": the tick the person gives before anything leaves Live.
  *
- * Founder, 2026-12-03, via the Orchestrator: "Yes, add the tick (Recommended)" (the same tick as
+ * Founder, 2026-12-03: "Yes, add the tick (Recommended)" (the same tick as
  * other PICA apps, so they behave the same).
  *
  * Wording: founder, 2026-12-12, "Yes" to this line verbatim, after stems

@@ -90,7 +90,7 @@ export function hasExactMatch(name: string, candidates: PersonCandidate[]): bool
  * Resolve a typed performer name to a person id by EXACT (case/space-insensitive)
  * match against any candidate's name or stage names. Returns the id only when
  * EXACTLY ONE candidate matches; undefined for zero or ambiguous (>1) matches —
- * the server then resolves the free-text name (ADR-255).
+ * the server then resolves the free-text name (PICA's name resolver).
  */
 export function resolvePersonId(name: string, candidates: PersonCandidate[]): string | undefined {
   const q = norm(name);
@@ -114,7 +114,7 @@ export async function fetchPeopleCandidates(
 ): Promise<PersonCandidate[]> {
   const all: PersonCandidate[] = [];
   // PICA lists people by surname with blanks last, so a one-word name (the
-  // founder's "Féz", smoke 2026-11-23, twice) sits at the very end of a big
+  // founder's own stage name, smoke 2026-11-23, twice) sits at the very end of a big
   // catalogue, past what one dialog loads. The account holder's own name is
   // the one most often typed, so it is also looked up by name, which PICA
   // matches ignoring accents (search_people_ids).

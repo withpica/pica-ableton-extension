@@ -4,7 +4,7 @@ export interface McpClientConfig {
   baseUrl: string;
   apiKey: string;
   /**
-   * Who this client is, for PICA's introduction gate (ADR-247). An API-key
+   * Who this client is, for PICA's introduction gate. An API-key
    * caller that has not introduced itself in the last 24 hours has every
    * other tool refused with "identity_required". With this set, the client
    * introduces itself and retries the refused call once. Without it, the

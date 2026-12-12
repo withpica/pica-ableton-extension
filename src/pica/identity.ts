@@ -7,7 +7,7 @@ import {
 } from "./keyStore";
 
 /**
- * Who the stored key writes as (ADR-259).
+ * Who the stored key writes as.
  *
  * Resolved from `GET /api/admin/me`, which is the ONLY caller-identity read a
  * scoped connection key can make:
@@ -91,7 +91,7 @@ export async function ensureIdentity(
   return resolved;
 }
 
-/** "soundslikefez (hi@soundslikefez.com)", or the best available part. */
+/** "example-artist (hi@example.com)", or the best available part. */
 export function identityLabel(identity: ConnectedIdentity | null): string {
   if (!identity) return "unconfirmed account";
   const who = identity.email ?? identity.fullName;

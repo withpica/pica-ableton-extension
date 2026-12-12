@@ -84,11 +84,11 @@ describe("fetchPeopleCandidates", () => {
     const { client, calls } = pagedClient([
       { people: rows(60), has_more: true, next_offset: 60 },
       { people: rows(60, 60), has_more: true, next_offset: 120 },
-      { people: [{ id: "f", name: "Féz" }], has_more: false },
+      { people: [{ id: "f", name: "Raé" }], has_more: false },
     ]);
     const out = await fetchPeopleCandidates(client);
     expect(out).toHaveLength(121);
-    expect(out.map((c) => c.name)).toContain("Féz");
+    expect(out.map((c) => c.name)).toContain("Raé");
     expect(calls.map((c) => c.offset)).toEqual([0, 60, 120]);
   });
 
@@ -191,21 +191,21 @@ describe("fetchEmailContacts", () => {
 });
 
 // Founder smoke 2026-11-23 (twice): the account owner's own one-word name,
-// "Féz", sorts last in PICA's surname order, past what one dialog loads.
+// "Raé", sorts last in PICA's surname order, past what one dialog loads.
 describe("fetchPeopleCandidates with the account's own name", () => {
   it("also searches PICA for the account's own name and keeps that person", async () => {
     const calls: any[] = [];
     const client = {
       callTool: async (name: string, args: any) => {
         calls.push(args);
-        if (args.query) return { people: [{ id: "me", name: "Féz", stage_names: ["SoundsLikeFez"] }] };
+        if (args.query) return { people: [{ id: "me", name: "Raé", stage_names: ["ExampleArtist"] }] };
         return { people: [{ id: "a1", name: "Felicia Alamu" }] };
       },
     } as any;
-    const out = await fetchPeopleCandidates(client, " Féz ");
-    expect(calls[0]).toEqual({ query: "Féz", limit: 50 });
+    const out = await fetchPeopleCandidates(client, " Raé ");
+    expect(calls[0]).toEqual({ query: "Raé", limit: 50 });
     expect(out.map((c) => c.id)).toEqual(["me", "a1"]);
-    expect(resolvePersonId("Féz", out)).toBe("me");
+    expect(resolvePersonId("Raé", out)).toBe("me");
   });
 
   it("still loads the list when the name search fails, and skips it with no name", async () => {
@@ -217,7 +217,7 @@ describe("fetchPeopleCandidates with the account's own name", () => {
         return { people: [{ id: "a1", name: "Felicia Alamu" }] };
       },
     } as any;
-    expect((await fetchPeopleCandidates(client, "Féz")).map((c) => c.id)).toEqual(["a1"]);
+    expect((await fetchPeopleCandidates(client, "Raé")).map((c) => c.id)).toEqual(["a1"]);
     calls.length = 0;
     await fetchPeopleCandidates(client, null);
     expect(calls.some((a) => a.query)).toBe(false);

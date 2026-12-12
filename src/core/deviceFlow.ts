@@ -1,7 +1,7 @@
 // Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.
 
 /**
- * Sign in without a key to copy (ADR-259 amendment, device sign-in; founder
+ * Sign in without a key to copy (device sign-in; founder
  * 2026-10-30: "like a TV app").
  *
  * Live asks PICA for a short code, shows it, and opens withpica.com where the

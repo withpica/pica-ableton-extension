@@ -1,6 +1,6 @@
 <!-- Copyright (c) 2024-2026 Withpica Ltd. All rights reserved. -->
 
-# ADR-259 flat in-DAW dialogs — Implementation Plan
+# Flat in-DAW dialogs — Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- **Repo:** `/Users/fez/pica-ableton-extension`, branch `feat/adr259-flat-dialogs` (stacked on `feat/adr259-share-stem-picker`). Confirm `git branch --show-current` before editing.
+- **Repo:** `~/pica-ableton-extension`, branch `feat/flat-dialogs` (stacked on `feat/share-stem-picker`). Confirm `git branch --show-current` before editing.
 - **Purely presentational.** No dialog added/removed/merged/reordered. Every element `id`, `class` the JS reads (`.stem-row`, `.credit-row`, `.writer-row`, `.instrument`, `.who`, `.children`), `data-*`, `datalist`, `name`, every `escapeHtml(...)` call, and every `bridgeSend(...)` payload stays byte-identical. Only visual markup + styles change.
 - **Vitest is transpile-only** → ALSO run `npm run typecheck` (use `arr[0]!` for indexed access). Every new `.ts` first line: `// Copyright (c) 2024-2026 Withpica Ltd. All rights reserved.`
 - **Lowercase** (proper nouns/codes excepted); **NO em dashes** (this includes fixing the existing em dash in `finalReportHtml`).
@@ -291,7 +291,7 @@ grep -rn "id=\"title\"\|id=\"rows\"\|id=\"vt\"\|__PICA_" ui/ | head   # hooks st
 
 - [ ] **Step 1:** `npm test` (all green) + `npm run typecheck` (clean) + `npm run package` (fresh `dist/pica.ablx`).
 - [ ] **Step 2: Founder visual verification (the real proof for the 4 `ui/*.html`).** Install the rebuilt `.ablx` in Live and open each of the 14 surfaces (register panel, credits, writers, stem-upload picker, share-stems picker, deliver, share-confirm, stems-report, final report, duplicate choice, paste-key, title prompt, link message, plain message). Confirm each is flat (`#0A0A0A`, gridlines, mono, copper only on header/links/primary), each interactive dialog still works end to end (register, credits save, writers save, stems upload, share), and no dialog lost a field or button. Founder-gated.
-- [ ] **Step 3: Finish** — `superpowers:finishing-a-development-branch` → PR `feat/adr259-flat-dialogs` → (extension `main`, after / alongside the stem-picker PR #26). Release via GitHub Release when the founder is ready.
+- [ ] **Step 3: Finish** — `superpowers:finishing-a-development-branch` → PR `feat/flat-dialogs` → (extension `main`, after / alongside the stem-picker PR #26). Release via GitHub Release when the founder is ready.
 
 ---
 

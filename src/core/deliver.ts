@@ -157,7 +157,7 @@ export type LinkResult =
 const LINK_DAYS = 30;
 
 /**
- * Make a share link for a work and email nobody (ADR-259 Stage 5, Piece C).
+ * Make a share link for a work and email nobody (Stage 5, share links).
  *
  * The link is a share_links row like the one an emailed share makes, with the
  * same choices: download on or off, the chosen stems (or every file when none

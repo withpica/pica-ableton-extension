@@ -1,7 +1,7 @@
-# ADR-259 Stage 2 — Attribution → Credits (design)
+# PICA inside the DAW, Stage 2 — Attribution → Credits (design)
 
 **Status:** Reviewed & approved (2026-06-12) — founder decisions locked, open items resolved against the live PICA schema/tools (see "Resolved at review"); implementation plan not yet written. Stage 1 in-Live smoke test passed 2026-06-12; its field findings are folded in below.
-**Context:** Stage 2 of ADR-259 ("PICA inside the DAW"). Stage 1 (register-from-Set) is built and shipped (this repo + the `pica_works_create` `metadata` param, PICA PR #909). This spec covers turning the registered Set's *parts* into *credits*. ADR-259 lives on the PICA `feature/adr-256-agent-governance` branch; the Stage-1 plan is at `docs/superpowers/plans/2026-06-06-adr-259-ableton-extension-stage1.md` in the PICA repo.
+**Context:** Stage 2 of "PICA inside the DAW". Stage 1 (register-from-Set) is built and shipped (this repo + the `pica_works_create` `metadata` param). This spec covers turning the registered Set's *parts* into *credits*. The Stage-1 plan is in the PICA repo.
 
 ## Goal
 
@@ -12,7 +12,7 @@ The honest core: the tool does the *noticing*; the human does the *naming*. It n
 ## Decisions (from brainstorming)
 
 1. **Surface — layered.** The extension does a deterministic checklist as the baseline (no AI, no MCP host). An AI-assistant flow is a documented fast-follow for the messy rows; **not v1 code**, but v1 must not preclude it.
-2. **Write depth — draft + auto-link.** Each credit is written as instrument + role + name; if the name exactly matches a person already in the org, link it; otherwise leave a free-text draft. Reuses the existing ADR-255 name resolver. Attestation is a separate, later step (existing PICA flow), not in v1.
+2. **Write depth — draft + auto-link.** Each credit is written as instrument + role + name; if the name exactly matches a person already in the org, link it; otherwise leave a free-text draft. Reuses PICA's existing name resolver. Attestation is a separate, later step (existing PICA flow), not in v1.
 3. **Flow — after register + re-runnable.** The checklist is offered right after the Stage-1 register (skippable), and the existing right-click re-opens it later on an already-registered Set, pre-filled from credits already saved.
 4. **Instrument guess — track-name-first.** Pre-fill the label from the track name (editable), with device + sample filename shown as context. The optional AI layer later improves poorly-named rows.
 5. **Default role — `Performer`** (founder, 2026-06-12). Every checklist credit is stamped `role: "Performer"` (from the 16-entry `RECORDING_CREDIT_ROLES` enum) — generic enough to be true for both instrumental and vocal takes; editable later in PICA. No per-row role dropdown in v1.
@@ -86,7 +86,7 @@ export interface CreditWrite {      // what we send to PICA per credit — ONE p
 
 For each row with a non-empty performer name:
 1. **Merge per person first (decision 6):** group filled rows by performer name (case-insensitive); one `CreditWrite` per person, `instrument` = the joined labels ("drums, bass").
-2. **Resolve** the name through the existing PICA resolver (ADR-255: exact, case-insensitive match on `name` | `stage_names`, org-scoped). Exactly one match → `personId`. Zero or ambiguous → `personId = null` (the `creditedName` carries the name as a draft). **Never auto-create a person in v1.**
+2. **Resolve** the name through the existing PICA resolver (exact, case-insensitive match on `name` | `stage_names`, org-scoped). Exactly one match → `personId`. Zero or ambiguous → `personId = null` (the `creditedName` carries the name as a draft). **Never auto-create a person in v1.**
 3. **Dedupe** against credits already on the recording using the DB's own uniqueness key `(recording_id, credited_name, role)`: an existing row for that person → update its instrument list / person link rather than insert (re-run safety).
 4. **Write** one `recording_credits` row per person via `pica_recording_credits_update` over `/api/mcp` (instrumented → flashes in `/inspect`), one call per credit (decision 7).
 5. Report per-row outcome; a partial failure surfaces which rows landed and which didn't. No silent success.
@@ -117,7 +117,7 @@ The baseline must be self-contained, but designed so an assistant can take over 
 
 ## Resolved at review (2026-06-12, verified against prod schema + mcp-server source)
 
-1. **Write tool: `pica_recording_credits_update`** (ADR-213 Primitive B; required `recording_id` + `credited_name` + `role`, optional `person_id`/`notes`/`attestation_status`; credits attach by `recording_id` directly). Read path for re-run: `pica_recordings_inspect` with `sections: ["recording_credits"]`. **Gap → PICA-side prerequisite PR:** the tool does NOT yet expose `instrument` even though `recording_credits.instrument` exists (text, nullable, ADR-252 merge) — expose it on the tool schema (same shape as Stage 1's `metadata` param, PR #909) **and render the instrument column in `/inspect`'s recording contributors table (`app/inspect/components/RecordingContributors.tsx`), which currently doesn't display it** (the column was empty until Stage 2 starts writing it). One small PR, both halves.
+1. **Write tool: `pica_recording_credits_update`** (required `recording_id` + `credited_name` + `role`, optional `person_id`/`notes`/`attestation_status`; credits attach by `recording_id` directly). Read path for re-run: `pica_recordings_inspect` with `sections: ["recording_credits"]`. **Gap → PICA-side prerequisite PR:** the tool does NOT yet expose `instrument` even though `recording_credits.instrument` exists (text, nullable, kept on merge) — expose it on the tool schema (same shape as Stage 1's `metadata` param) **and render the instrument column in `/inspect`'s recording contributors table (`app/inspect/components/RecordingContributors.tsx`), which currently doesn't display it** (the column was empty until Stage 2 starts writing it). One small PR, both halves.
 2. **Default `role` = `Performer`** — from the live 16-entry CHECK enum (`MainArtist…Other`). Founder-confirmed.
 3. **Dedupe key = the DB's `UNIQUE (recording_id, credited_name, role)`** — instrument is NOT part of uniqueness, hence decision 6 (one merged credit per person). Re-run updates the existing row (instrument list / person link) instead of inserting.
 

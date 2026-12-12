@@ -25,10 +25,10 @@ const KEY_A = "withpica_live_" + "a".repeat(64);
 const KEY_B = "withpica_live_" + "b".repeat(64);
 
 const IDENTITY: ConnectedIdentity = {
-  email: "hi@soundslikefez.com",
-  fullName: "Fez",
+  email: "hi@example.com",
+  fullName: "Rae",
   organisationId: "c0c31e65-7749-4af4-a4f8-c4d3641204ae",
-  organisationName: "soundslikefez",
+  organisationName: "example-artist",
   resolvedAt: "2026-07-29T10:00:00.000Z",
 };
 

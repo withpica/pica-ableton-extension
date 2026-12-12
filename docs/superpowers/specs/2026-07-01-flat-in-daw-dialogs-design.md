@@ -1,9 +1,9 @@
 <!-- Copyright (c) 2024-2026 Withpica Ltd. All rights reserved. -->
 
-# ADR-259 — flat in-DAW dialogs — Design
+# Flat in-DAW dialogs — Design
 
-**Date:** 2026-07-01 · **Owner:** Fez
-**Repo:** `withpica/pica-ableton-extension` · **Branch:** `feat/adr259-flat-dialogs` (stacked on `feat/adr259-share-stem-picker` / PR #26, which adds `shareStemsHtml`)
+**Date:** 2026-07-01 · **Owner:** the maintainer
+**Repo:** `withpica/pica-ableton-extension` · **Branch:** `feat/flat-dialogs` (stacked on `feat/share-stem-picker` / PR #26, which adds `shareStemsHtml`)
 
 ## Goal
 
