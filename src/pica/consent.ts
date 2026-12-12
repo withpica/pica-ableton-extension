@@ -6,18 +6,24 @@ import { readCredentials, writeCredentials, type StoredConsent } from "./keyStor
  * "Your music stays yours": the tick the person gives before anything leaves Live.
  *
  * Founder, 2026-12-03: "Yes, add the tick (Recommended)" (the same tick as
- * other PICA apps, so they behave the same), with the wording approved as "Reworded
- * (Recommended)". The wording is the same line PICA's approve page shows (MUSIC_STAYS_YOURS).
+ * other PICA apps, so they behave the same).
+ *
+ * Wording: founder, 2026-12-12, "Yes" to this line verbatim, after stems
+ * stopped being transcribed by default (lyrics only when the stem dialog's "write out lyrics"
+ * is ticked, core/audioUpload.ts). The no-retention claim is on speech-to-text only: the founder
+ * confirmed zero data retention for it; the recognition service is named without one. PICA's
+ * approve page carries its own line (MUSIC_STAYS_YOURS), which does not say lyrics are off,
+ * because PICA's own uploads still default to lyrics on.
  *
  * Kept beside the key in pica-credentials.json (keyStore.ts), so it belongs to the person and the
  * account, never to a Set: a collaborator opening a shared Set ticks for themselves. A new key
  * (another account linked) drops it; disconnect deletes it with the key.
  */
 export const CONSENT_COPY =
-  "your music stays yours. pica keeps your audio only so you can register, share and deliver it. to identify a recording or write out lyrics, pica may send it to a recognition or speech-to-text service, which doesn't keep your audio or train on it. pica never uses your audio to train ai and never sells it or puts it in a dataset.";
+  "your music stays yours. pica keeps your audio only so you can register, share and deliver it. lyrics are off unless you turn them on. to write out lyrics you've asked for, pica sends the audio to a speech-to-text service, which doesn't keep your audio or train on it. to identify a recording, pica sends the audio to a recognition service. pica never uses your audio to train ai and never sells it or puts it in a dataset.";
 
 /** A new wording means a new version, and everyone is asked again. */
-export const CONSENT_VERSION = "ableton-consent-2026-12-03";
+export const CONSENT_VERSION = "ableton-consent-2026-12-12";
 
 /** The stored tick, if it is for the stored key and the current wording; otherwise null. */
 export async function readConsent(storageDir: string): Promise<StoredConsent | null> {

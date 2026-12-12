@@ -50,10 +50,16 @@ interface UploadDeps {
   readFile: (path: string) => Promise<Uint8Array>;
 }
 
-/** presign → PUT (buffered, Content-Length) → complete (linked to the recording) → analyze (best-effort). */
+/**
+ * presign → PUT (buffered, Content-Length) → complete (linked to the recording) → analyze (best-effort).
+ *
+ * Lyrics are off unless the person asked for them (founder, 2026-12-11): analyze always sends
+ * `enable_lyrics`, false by default, because PICA's own default is true and would send every
+ * stem to speech-to-text. The consent line says exactly this (src/pica/consent.ts).
+ */
 export async function uploadRenderedStem(
   deps: UploadDeps,
-  input: { wavPath: string; fileName: string; fileSize: number; recordingId: string; workId?: string; stemLabel: string },
+  input: { wavPath: string; fileName: string; fileSize: number; recordingId: string; workId?: string; stemLabel: string; lyrics?: boolean },
 ): Promise<{ fileId?: string }> {
   const presign = (await deps.client.callTool(
     "pica_audio_presigned_upload",
@@ -81,7 +87,7 @@ export async function uploadRenderedStem(
 
   const fileId = done?.audioFileId;
   if (fileId) {
-    await deps.client.callTool("pica_audio_analyze", { id: fileId }).catch(() => undefined);
+    await deps.client.callTool("pica_audio_analyze", { id: fileId, enable_lyrics: input.lyrics === true }).catch(() => undefined);
   }
   return { fileId };
 }

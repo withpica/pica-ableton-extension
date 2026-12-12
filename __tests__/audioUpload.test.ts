@@ -75,7 +75,17 @@ describe("uploadRenderedStem", () => {
       "pica_audio_presigned_upload", "pica_audio_complete_upload", "pica_audio_analyze",
     ]);
     expect(h.calls[1]!.args).toMatchObject({ recording_id: "r1", file_type: "stem", stem_label: "Drums", file_size: 10 });
-    expect(h.calls[2]!.args).toEqual({ id: "f1" });
+    // Lyrics are off unless asked for: PICA's own default is on, so the false is sent.
+    expect(h.calls[2]!.args).toEqual({ id: "f1", enable_lyrics: false });
+  });
+
+  it("asks PICA to write out lyrics only when the person ticked it", async () => {
+    const h = harness();
+    await uploadRenderedStem(
+      { client: h.client, fetchFn: h.fetchFn, readFile: h.readFile },
+      { wavPath: "/tmp/Vox.wav", fileName: "Vox.wav", fileSize: 10, recordingId: "r1", workId: "w1", stemLabel: "Vox", lyrics: true },
+    );
+    expect(h.calls[2]!.args).toEqual({ id: "f1", enable_lyrics: true });
   });
 
   it("throws if the S3 PUT fails (and does not complete)", async () => {
