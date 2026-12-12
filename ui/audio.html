@@ -23,6 +23,7 @@
     <div class="hint" id="rangeerror" style="display:none;color:#E0A070"></div>
     <div class="label">stems</div>
     <div id="rows"></div>
+    <label class="stem-row"><input type="checkbox" id="lyrics" /> write out lyrics too (sends these stems to a speech-to-text service)</label>
     <div class="actions">
       <button id="skip">cancel</button>
       <button id="save" class="primary">upload stems</button>
@@ -104,7 +105,7 @@
         var range = rangeSel.value === "locators"
           ? { mode: "locators", from: Number(fromSel.value), to: Number(toSel.value) }
           : { mode: "whole" };
-        post({ stems: stems, range: range });
+        post({ stems: stems, range: range, lyrics: document.getElementById("lyrics").checked });
       });
     </script>
   </body>

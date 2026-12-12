@@ -71,6 +71,8 @@ export async function runSendStems(
     cancelled?: boolean;
     stems?: Array<{ index: number; include: boolean; label: string }>;
     range?: RangeChoice;
+    /** The "write out lyrics" tick: off unless the person ticks it. */
+    lyrics?: boolean;
   } = {};
   let span: { start: number; end: number; label: string } | null = null;
   let rangeError: string | null = null;
@@ -172,6 +174,7 @@ export async function runSendStems(
                       recordingId,
                       workId,
                       stemLabel: label,
+                      lyrics: answer.lyrics === true,
                     },
                   ),
                 ),
