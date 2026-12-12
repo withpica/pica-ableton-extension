@@ -23,10 +23,10 @@ const KEY = "withpica_live_" + "a".repeat(64);
 const ME_PAYLOAD = {
   success: true,
   data: {
-    full_name: "Fez",
-    email: "hi@soundslikefez.com",
+    full_name: "Rae",
+    email: "hi@example.com",
     organisation_id: "c0c31e65-7749-4af4-a4f8-c4d3641204ae",
-    organisation_name: "soundslikefez",
+    organisation_name: "example-artist",
   },
 };
 
@@ -89,8 +89,8 @@ describe("connectAndStoreKey", () => {
       "/tmp/store",
       KEY,
       expect.objectContaining({
-        email: "hi@soundslikefez.com",
-        organisationName: "soundslikefez",
+        email: "hi@example.com",
+        organisationName: "example-artist",
       }),
     );
     expect(showModalDialog).toHaveBeenCalledTimes(1);
@@ -132,7 +132,7 @@ describe("connectAndStoreKey", () => {
     expect(writeApiKey).toHaveBeenCalledWith(
       "/tmp/store",
       KEY,
-      expect.objectContaining({ organisationName: "soundslikefez" }),
+      expect.objectContaining({ organisationName: "example-artist" }),
     );
   });
 
@@ -158,8 +158,8 @@ describe("connectAndStoreKey", () => {
     await connectAndStoreKey(ctx, "/tmp/store", okFetch());
     const confirmUrl = decodeURIComponent(showModalDialog.mock.calls[2]![0]);
     expect(confirmUrl).toContain("is this the right account?");
-    expect(confirmUrl).toContain("hi@soundslikefez.com");
-    expect(confirmUrl).toContain("soundslikefez");
+    expect(confirmUrl).toContain("hi@example.com");
+    expect(confirmUrl).toContain("example-artist");
   });
 
   it("'not me' saves nothing and goes back to the paste dialog", async () => {
@@ -398,7 +398,7 @@ describe("connectAndStoreKey: device sign-in", () => {
     expect(writeApiKey).toHaveBeenCalledWith(
       "/tmp/store",
       KEY,
-      expect.objectContaining({ organisationName: "soundslikefez" }),
+      expect.objectContaining({ organisationName: "example-artist" }),
     );
   });
 

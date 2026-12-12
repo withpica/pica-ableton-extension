@@ -15,7 +15,7 @@ const creditsHtml = readFileSync(new URL("../ui/credits.html", import.meta.url),
 const PEOPLE: SuggestPerson[] = [
   { name: "Joseph Oyelade", stageNames: ["Kehinde"] },
   { name: "James Large", stageNames: [] },
-  { name: "Fez", stageNames: ["Féz", "SoundsLikeFez"] },
+  { name: "Fey", stageNames: ["Féy", "ExampleArtist"] },
   { name: "Jo Bloggs", stageNames: [] },
 ];
 
@@ -48,17 +48,17 @@ describe("installPeopleSuggest: matching", () => {
     expect(match("jo").map((m) => m.name)).toEqual(["Jo Bloggs", "Joseph Oyelade"]);
   });
 
-  // Founder smoke 2026-11-23: "Féz" did not come up for "F" or "Fe".
+  // Founder smoke 2026-11-23: "Féy" did not come up for "F" or "Fe".
   it("folds accents both ways, and puts a prefix match ahead of a match inside a name", () => {
     const m = installPeopleSuggest(new JSDOM("").window.document, [
       { name: "Alfie Fenwick", stageNames: [] },
-      { name: "Féz", stageNames: [] },
+      { name: "Féy", stageNames: [] },
       { name: "Felicity Farrow-Jones", stageNames: [] },
     ]).match;
-    expect(m("fe")[0]!.name).toBe("Féz");
-    expect(m("f")[0]!.name).toBe("Féz");
-    expect(m("fez").map((x) => x.name)).toEqual(["Féz"]);
-    expect(m("FÉZ").map((x) => x.name)).toEqual(["Féz"]);
+    expect(m("fe")[0]!.name).toBe("Féy");
+    expect(m("f")[0]!.name).toBe("Féy");
+    expect(m("fey").map((x) => x.name)).toEqual(["Féy"]);
+    expect(m("FÉY").map((x) => x.name)).toEqual(["Féy"]);
   });
 
   it("matches a later word in the name, and a stage name", () => {
@@ -67,8 +67,8 @@ describe("installPeopleSuggest: matching", () => {
   });
 
   it("shows the stage name beside the name, but fills the name", () => {
-    expect(match("soundslike")).toEqual([
-      { name: "Fez", label: "Fez (also Féz, SoundsLikeFez)" },
+    expect(match("exampleart")).toEqual([
+      { name: "Fey", label: "Fey (also Féy, ExampleArtist)" },
     ]);
   });
 
@@ -116,7 +116,7 @@ describe("the injected script in a dialog", () => {
     d.type("fe");
     const opt = d.doc.querySelector("[data-people-suggest] [role=option]")!;
     opt.dispatchEvent(new d.dom.window.MouseEvent("mousedown", { bubbles: true }));
-    expect(d.who.value).toBe("Fez");
+    expect(d.who.value).toBe("Fey");
   });
 
   it("works on rows added after the page loaded", () => {
@@ -149,15 +149,15 @@ import { toSuggestPeople } from "../src/peopleSuggest";
 
 describe("toSuggestPeople with the account's own name", () => {
   it("puts the account holder's own name in when no person on file has it", () => {
-    const people = toSuggestPeople([{ id: "a1", name: "Felicia Alamu", stageNames: [] }], "Féz");
-    expect(people[0]).toEqual({ name: "Féz", stageNames: [] });
+    const people = toSuggestPeople([{ id: "a1", name: "Felicia Alamu", stageNames: [] }], "Féy");
+    expect(people[0]).toEqual({ name: "Féy", stageNames: [] });
     const m = installPeopleSuggest(new JSDOM("").window.document, people).match;
-    expect(m("fe")[0]!.name).toBe("Féz");
+    expect(m("fe")[0]!.name).toBe("Féy");
   });
 
   it("adds nothing when a person already has that name, accents aside, or there is no name", () => {
-    const c = [{ id: "me", name: "Fez", stageNames: [] }];
-    expect(toSuggestPeople(c, "Féz")).toHaveLength(1);
+    const c = [{ id: "me", name: "Fey", stageNames: [] }];
+    expect(toSuggestPeople(c, "Féy")).toHaveLength(1);
     expect(toSuggestPeople(c, null)).toHaveLength(1);
     expect(toSuggestPeople(c, "  ")).toHaveLength(1);
   });
@@ -192,8 +192,8 @@ describe("peopleSuggestScript: when the people did not load", () => {
 
 describe("personLabel", () => {
   it("drops another name that only repeats the name, and keeps an accented spelling", () => {
-    expect(personLabel("Fez", ["Féz", "Fez", "fez", "Feranmi Oguns", "Feach"])).toBe(
-      "Fez (also Féz, Feranmi Oguns, Feach)",
+    expect(personLabel("Fey", ["Féy", "Fey", "fey", "Fenna Example", "Feach"])).toBe(
+      "Fey (also Féy, Fenna Example, Feach)",
     );
   });
   it("is just the name when there are no other names", () => {
@@ -203,7 +203,7 @@ describe("personLabel", () => {
 
 describe("the dialog's label matches personLabel (e1, 2026-11-25)", () => {
   it.each([
-    ["Fez", ["Féz", "Fez", "fez", " Feranmi Oguns ", "Feach", "feach"]],
+    ["Fey", ["Féy", "Fey", "fey", " Fenna Example ", "Feach", "feach"]],
     ["Joseph Oyelade", ["Kehinde"]],
     ["Sam", []],
     ["Ana", ["", "  ", "ANA"]],

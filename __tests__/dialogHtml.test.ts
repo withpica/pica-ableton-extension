@@ -417,9 +417,9 @@ describe("flat picker/report/choice dialogs", () => {
  */
 describe("destinationRow / deliverHtml destination", () => {
   it("renders the account as a flat kv row", () => {
-    const html = destinationRow("writing into soundslikefez");
+    const html = destinationRow("writing into example-artist");
     expect(html).toContain('<span class="k">account</span>');
-    expect(html).toContain("writing into soundslikefez");
+    expect(html).toContain("writing into example-artist");
   });
 
   it("escapes the destination", () => {
@@ -427,8 +427,8 @@ describe("destinationRow / deliverHtml destination", () => {
   });
 
   it("deliverHtml shows the account when given one", () => {
-    expect(deliverHtml("My Song", "writing into soundslikefez")).toContain(
-      "writing into soundslikefez",
+    expect(deliverHtml("My Song", "writing into example-artist")).toContain(
+      "writing into example-artist",
     );
   });
 
@@ -440,10 +440,10 @@ describe("destinationRow / deliverHtml destination", () => {
 
 describe("accountHtml", () => {
   const html = () =>
-    accountHtml("writing into soundslikefez", "withpica_live_aaaaaa...", "2026-07-29");
+    accountHtml("writing into example-artist", "withpica_live_aaaaaa...", "2026-07-29");
 
   it("names the account, the key prefix and when it was confirmed", () => {
-    expect(html()).toContain("writing into soundslikefez");
+    expect(html()).toContain("writing into example-artist");
     expect(html()).toContain("withpica_live_aaaaaa...");
     expect(html()).toContain("2026-07-29");
   });
@@ -455,7 +455,7 @@ describe("accountHtml", () => {
   });
 
   it("omits the key and date rows when they are unknown", () => {
-    const bare = accountHtml("writing into soundslikefez", null, null);
+    const bare = accountHtml("writing into example-artist", null, null);
     expect(bare).not.toContain('class="k">key');
     expect(bare).not.toContain('class="k">confirmed');
   });
@@ -463,7 +463,7 @@ describe("accountHtml", () => {
 
 describe("disconnectConfirmHtml", () => {
   const html = () =>
-    disconnectConfirmHtml("writing into soundslikefez", "withpica_live_aaaaaa...");
+    disconnectConfirmHtml("writing into example-artist", "withpica_live_aaaaaa...");
 
   /**
    * The load-bearing copy. A user who believes "disconnect" killed the
@@ -485,7 +485,7 @@ describe("disconnectConfirmHtml", () => {
   });
 
   it("reads sensibly with no key prefix to show", () => {
-    const bare = disconnectConfirmHtml("writing into soundslikefez", null);
+    const bare = disconnectConfirmHtml("writing into example-artist", null);
     expect(bare).toContain("stays valid");
     expect(bare).not.toContain("starting");
   });
@@ -599,14 +599,14 @@ import { personPickHtml } from "../src/dialogHtml";
 
 describe("personPickHtml", () => {
   it("chooses the match with the typed name, and offers a new person too", () => {
-    const html = personPickHtml("artist", "Fez", [
+    const html = personPickHtml("artist", "Rae", [
       { id: "p1", label: "Fezile Dube", same: false },
-      { id: "p2", label: "Féz (also SoundsLikeFez)", same: true },
+      { id: "p2", label: "Raé (also ExampleArtist)", same: true },
     ]);
     expect(html).toContain("pica / which artist?");
     expect(html).toContain('value="p2" checked');
     expect(html).not.toContain('value="p1" checked');
-    expect(html).toContain('value=""> a new person named "Fez"');
+    expect(html).toContain('value=""> a new person named "Rae"');
   });
 
   it("chooses a new person when no match has the typed name, escaped", () => {

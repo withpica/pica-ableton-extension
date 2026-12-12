@@ -16,10 +16,10 @@ const KEY = "withpica_live_" + "a".repeat(64);
 const ME = {
   success: true,
   data: {
-    full_name: "Fez",
-    email: "hi@soundslikefez.com",
+    full_name: "Rae",
+    email: "hi@example.com",
     organisation_id: "c0c31e65-7749-4af4-a4f8-c4d3641204ae",
-    organisation_name: "soundslikefez",
+    organisation_name: "example-artist",
   },
 };
 
@@ -35,9 +35,9 @@ describe("resolveIdentity", () => {
     const f = fakeFetch({ ok: true, payload: ME });
     const out = await resolveIdentity(BASE, KEY, f);
     expect(out).toMatchObject({
-      email: "hi@soundslikefez.com",
-      fullName: "Fez",
-      organisationName: "soundslikefez",
+      email: "hi@example.com",
+      fullName: "Rae",
+      organisationName: "example-artist",
       organisationId: "c0c31e65-7749-4af4-a4f8-c4d3641204ae",
     });
     expect(out?.resolvedAt).toBeTruthy();
@@ -86,10 +86,10 @@ describe("resolveIdentity", () => {
       KEY,
       fakeFetch({
         ok: true,
-        payload: { data: { organisation_name: "soundslikefez" } },
+        payload: { data: { organisation_name: "example-artist" } },
       }),
     );
-    expect(out).toMatchObject({ organisationName: "soundslikefez", email: null });
+    expect(out).toMatchObject({ organisationName: "example-artist", email: null });
   });
 });
 
@@ -109,9 +109,9 @@ describe("ensureIdentity", () => {
 
     const out = await ensureIdentity(BASE, dir, KEY, f);
 
-    expect(out?.organisationName).toBe("soundslikefez");
+    expect(out?.organisationName).toBe("example-artist");
     const stored = await readCredentials(dir);
-    expect(stored?.identity?.organisationName).toBe("soundslikefez");
+    expect(stored?.identity?.organisationName).toBe("example-artist");
   });
 
   it("uses the cache on the second call, with no further request", async () => {
@@ -137,7 +137,7 @@ describe("ensureIdentity", () => {
     const out = await ensureIdentity(BASE, dir, KEY, f);
 
     expect(f).toHaveBeenCalledTimes(1);
-    expect(out?.organisationName).toBe("soundslikefez");
+    expect(out?.organisationName).toBe("example-artist");
   });
 
   it("returns null without caching when the resolve fails", async () => {
@@ -151,26 +151,26 @@ describe("ensureIdentity", () => {
 
 describe("identityLabel / destinationLine", () => {
   const base = {
-    email: "hi@soundslikefez.com",
-    fullName: "Fez",
+    email: "hi@example.com",
+    fullName: "Rae",
     organisationId: "c0c31e65-7749-4af4-a4f8-c4d3641204ae",
-    organisationName: "soundslikefez",
+    organisationName: "example-artist",
     resolvedAt: "2026-07-29T00:00:00.000Z",
   };
 
   it("names the org and the account", () => {
-    expect(identityLabel(base)).toBe("soundslikefez (hi@soundslikefez.com)");
+    expect(identityLabel(base)).toBe("example-artist (hi@example.com)");
     expect(destinationLine(base)).toBe(
-      "writing into soundslikefez (hi@soundslikefez.com)",
+      "writing into example-artist (hi@example.com)",
     );
   });
 
   it("falls back through org, account, then org id", () => {
     expect(identityLabel({ ...base, email: null, fullName: null })).toBe(
-      "soundslikefez",
+      "example-artist",
     );
     expect(identityLabel({ ...base, organisationName: null })).toBe(
-      "hi@soundslikefez.com",
+      "hi@example.com",
     );
     expect(
       identityLabel({
@@ -184,7 +184,7 @@ describe("identityLabel / destinationLine", () => {
 
   it("uses the full name when there is no email", () => {
     expect(identityLabel({ ...base, organisationName: null, email: null })).toBe(
-      "Fez",
+      "Rae",
     );
   });
 
