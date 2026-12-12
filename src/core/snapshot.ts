@@ -37,11 +37,18 @@ function distinctDevices(s: SongSnapshot): string[] {
   return Array.from(new Set(s.tracks.flatMap((t) => t.deviceNames)));
 }
 
-/** The full structured snapshot persisted to works.metadata. */
-export function buildMetadata(s: SongSnapshot): Record<string, unknown> {
+/**
+ * The full structured snapshot persisted to works.metadata. `app` names the
+ * DAW that captured it, so the record says what actually happened: Ableton by
+ * default; another app reusing src/core passes its own. `dawSession` marks a
+ * snapshot from any DAW, so every app's import reads the tempo and key of a
+ * song registered from another (importPlan.ts sessionSnapshot).
+ */
+export function buildMetadata(s: SongSnapshot, app = "ableton"): Record<string, unknown> {
   const sampleCount = s.tracks.reduce((n, t) => n + t.sampleFilePaths.length, 0);
   return {
-    capturedFrom: "ableton",
+    capturedFrom: app,
+    dawSession: true,
     tempo: Math.round(s.tempo),
     key: deriveKey(s.rootNote, s.scaleName),
     timeSignature:

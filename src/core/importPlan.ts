@@ -191,10 +191,14 @@ export interface SongTempo {
   source: TempoSource;
 }
 
-/** works.metadata from a Set registered by this extension. */
+/**
+ * works.metadata from a session registered by a PICA DAW app: marked
+ * `dawSession` (snapshot.ts buildMetadata), or, for songs registered before
+ * that marker, `capturedFrom: "ableton"`. Anything else is not a DAW snapshot.
+ */
 function sessionSnapshot(workMetadata: unknown): { tempo: number | null; key: string } {
   const m = workMetadata as Record<string, unknown> | null;
-  if (!m || m.capturedFrom !== "ableton") return { tempo: null, key: "" };
+  if (!m || (m.dawSession !== true && m.capturedFrom !== "ableton")) return { tempo: null, key: "" };
   const tempo = num(m.tempo);
   return { tempo: tempo !== null && tempo > 0 ? tempo : null, key: str(m.key) };
 }

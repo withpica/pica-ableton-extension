@@ -30,6 +30,7 @@ describe("buildMetadata", () => {
     const m = buildMetadata(sample);
     expect(m).toMatchObject({
       capturedFrom: "ableton",
+      dawSession: true,
       tempo: 124,
       key: "C Minor",
       timeSignature: "4/4",
@@ -38,6 +39,12 @@ describe("buildMetadata", () => {
     });
     expect(m.devices).toEqual(expect.arrayContaining(["Drum Rack", "Serum", "EQ Eight"]));
     expect((m.tracks as unknown[]).length).toBe(3);
+  });
+
+  it("names the app that captured it, when another app passes its own", () => {
+    const m = buildMetadata(sample, "other-daw");
+    expect(m.capturedFrom).toBe("other-daw");
+    expect(m.dawSession).toBe(true);
   });
 });
 
