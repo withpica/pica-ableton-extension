@@ -3,7 +3,8 @@
 # src/core: the code that decides every PICA call
 
 These files make the PICA calls for registering a Set, credits, writers, Splice samples, people,
-paging, stem upload, master ownership, sharing and device sign-in, plus the part and snapshot
+paging, stem upload, master ownership, sharing, device sign-in and import from PICA (which song,
+which files, tempo and key, track names; the read-only client), plus the part and snapshot
 shapes they read. None of them imports Live, Node or the Ableton SDK.
 
 Other PICA apps reuse this folder **unchanged**, pinned to a commit of this repo, and check it
