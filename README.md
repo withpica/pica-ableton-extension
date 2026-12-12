@@ -200,7 +200,7 @@ whatever audio is on the work at the time.
 
 Before the extension first writes anything to PICA, it shows this line once. Writing means registering a Set, logging stems or sharing. The line reads:
 
-> your music stays yours. pica keeps your audio only so you can register, share and deliver it. to identify a recording or write out lyrics, pica may send it to a recognition or speech-to-text service, which doesn't keep your audio or train on it. pica never uses your audio to train ai and never sells it or puts it in a dataset.
+> your music stays yours. pica keeps your audio only so you can register, share and deliver it. lyrics are off unless you turn them on. to write out lyrics you've asked for, pica sends the audio to a speech-to-text service, which doesn't keep your audio or train on it. to identify a recording, pica sends the audio to a recognition service. pica never uses your audio to train ai and never sells it or puts it in a dataset.
 
 - Nothing is sent until the person chooses **i agree**.
 - The answer is kept beside the key in `pica-credentials.json`, never in the Set. That way a collaborator who opens a shared Set ticks for themselves.
