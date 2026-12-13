@@ -33,8 +33,13 @@ afterEach(async () => {
 describe("the wording", () => {
   it("is the founder's approved line, word for word", () => {
     expect(CONSENT_COPY).toBe(
-      "your music stays yours. pica keeps your audio only so you can register, share and deliver it. lyrics are off unless you turn them on. to write out lyrics you've asked for, pica sends the audio to a speech-to-text service, which doesn't keep your audio or train on it. to identify a recording, pica sends the audio to a recognition service. pica never uses your audio to train ai and never sells it or puts it in a dataset.",
+      "your music stays yours. pica keeps your audio only so you can register, share and deliver it. lyrics are off unless you turn them on. to write out lyrics you've asked for, pica sends the audio to a speech-to-text service, whose terms don't allow it to train on your audio. to identify a recording, pica sends the audio to a recognition service. pica never uses your audio to train ai and never sells it or puts it in a dataset.",
     );
+  });
+
+  it("promises no training only, never that the audio isn't kept", () => {
+    expect(CONSENT_COPY).not.toMatch(/doesn't keep|does not keep|isn't kept/);
+    expect(CONSENT_COPY).toContain("whose terms don't allow it to train on your audio");
   });
 
   it("is shown in the dialog with a way out that writes nothing", () => {
