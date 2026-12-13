@@ -69,8 +69,12 @@ export function buildMetadata(s: SongSnapshot, app = "ableton"): Record<string, 
   };
 }
 
-/** Short human-readable line for the confirm panel + the work's notes field. */
-export function buildSummary(s: SongSnapshot): string {
+/**
+ * Short human-readable line for the confirm panel + the work's notes field.
+ * `appName` names the app the song was captured in: "Ableton" here; another
+ * app reusing src/core passes its own name, as deliver.ts does.
+ */
+export function buildSummary(s: SongSnapshot, appName = "Ableton"): string {
   const audio = s.tracks.filter((t) => t.type === "audio").length;
   const midi = s.tracks.filter((t) => t.type === "midi").length;
   const samples = s.tracks.reduce((n, t) => n + t.sampleFilePaths.length, 0);
@@ -83,5 +87,5 @@ export function buildSummary(s: SongSnapshot): string {
     parts.push(`made with ${devices.slice(0, 3).join(", ")}${devices.length > 3 ? "…" : ""}`);
   }
   parts.push(`${Math.round(s.tempo)}bpm`, deriveKey(s.rootNote, s.scaleName));
-  return `${parts.join(" · ")} · captured from Ableton`;
+  return `${parts.join(" · ")} · captured from ${appName}`;
 }

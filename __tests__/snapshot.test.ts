@@ -74,4 +74,10 @@ describe("buildSummary", () => {
     expect(s).toContain("C Minor");
     expect(s).toContain("captured from Ableton");
   });
+
+  it("names the app it was captured in when another app reuses the core", () => {
+    const s = buildSummary(sample, "OtherApp");
+    expect(s).toMatch(/ · captured from OtherApp$/);
+    expect(s).not.toContain("Ableton");
+  });
 });
