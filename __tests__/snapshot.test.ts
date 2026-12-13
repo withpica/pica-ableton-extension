@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { deriveKey, buildMetadata, buildSummary, type SongSnapshot } from "../src/core/snapshot";
+import { deriveKey, buildMetadata, buildSummary, snapshotKey, type SongSnapshot } from "../src/core/snapshot";
 
 const sample: SongSnapshot = {
   tempo: 124.0,
@@ -79,5 +79,37 @@ describe("buildSummary", () => {
     const s = buildSummary(sample, "OtherApp");
     expect(s).toMatch(/ · captured from OtherApp$/);
     expect(s).not.toContain("Ableton");
+  });
+});
+
+describe("an app that could not read the tempo or key", () => {
+  const unknown: SongSnapshot = { ...sample, tempo: null, rootNote: null };
+
+  it("leaves an unknown tempo out of the metadata and the summary, never 0", () => {
+    const m = buildMetadata({ ...sample, tempo: null });
+    expect(m.tempo).toBeUndefined();
+    expect(JSON.parse(JSON.stringify(m))).not.toHaveProperty("tempo");
+    const s = buildSummary({ ...sample, tempo: null });
+    expect(s).not.toMatch(/bpm/);
+    expect(s).toContain("C Minor");
+  });
+
+  it('leaves an unknown key out of the metadata and the summary, never "C"', () => {
+    const m = buildMetadata({ ...sample, rootNote: null });
+    expect(m.key).toBeUndefined();
+    expect(m.tempo).toBe(124);
+    const s = buildSummary({ ...sample, rootNote: null });
+    expect(s).not.toContain("C Minor");
+    expect(s).toContain("124bpm");
+    expect(snapshotKey({ ...sample, rootNote: null })).toBeNull();
+  });
+
+  it("still says how many tracks and where it was captured when both are unknown", () => {
+    expect(buildSummary(unknown)).toBe("3 tracks · 1 audio / 2 midi · 1 samples · made with Drum Rack, Serum, EQ Eight · captured from Ableton");
+  });
+
+  it("keeps a known tempo and key exactly as before", () => {
+    expect(buildSummary(sample)).toBe("3 tracks · 1 audio / 2 midi · 1 samples · made with Drum Rack, Serum, EQ Eight · 124bpm · C Minor · captured from Ableton");
+    expect(snapshotKey(sample)).toBe("C Minor");
   });
 });

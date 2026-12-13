@@ -14,8 +14,10 @@ export interface TrackSnapshot {
 }
 
 export interface SongSnapshot {
-  tempo: number;
-  rootNote: number; // 0..11 (C..B), per Song.rootNote
+  /** null when the app could not read it: an unknown tempo is left out, never saved as 0. */
+  tempo: number | null;
+  /** 0..11 (C..B), per Song.rootNote; null when unknown: left out, never saved as "C". */
+  rootNote: number | null;
   scaleName: string;
   signatureNumerator?: number;
   signatureDenominator?: number;
@@ -30,6 +32,11 @@ export function deriveKey(rootNote: number, scaleName: string): string {
   const note = NOTE_NAMES[idx] ?? "C";
   const scale = (scaleName ?? "").trim();
   return scale ? `${note} ${scale}` : note;
+}
+
+/** The song's key, or null when the app could not read its root note. */
+export function snapshotKey(s: SongSnapshot): string | null {
+  return s.rootNote === null ? null : deriveKey(s.rootNote, s.scaleName);
 }
 
 /** Distinct device names across all tracks, order-preserved. */
@@ -49,8 +56,8 @@ export function buildMetadata(s: SongSnapshot, app = "ableton"): Record<string, 
   return {
     capturedFrom: app,
     dawSession: true,
-    tempo: Math.round(s.tempo),
-    key: deriveKey(s.rootNote, s.scaleName),
+    tempo: s.tempo === null ? undefined : Math.round(s.tempo),
+    key: snapshotKey(s) ?? undefined,
     timeSignature:
       s.signatureNumerator && s.signatureDenominator
         ? `${s.signatureNumerator}/${s.signatureDenominator}`
@@ -86,6 +93,8 @@ export function buildSummary(s: SongSnapshot, appName = "Ableton"): string {
   if (devices.length) {
     parts.push(`made with ${devices.slice(0, 3).join(", ")}${devices.length > 3 ? "…" : ""}`);
   }
-  parts.push(`${Math.round(s.tempo)}bpm`, deriveKey(s.rootNote, s.scaleName));
+  if (s.tempo !== null) parts.push(`${Math.round(s.tempo)}bpm`);
+  const key = snapshotKey(s);
+  if (key) parts.push(key);
   return `${parts.join(" · ")} · captured from ${appName}`;
 }
